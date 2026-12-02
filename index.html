@@ -3,8 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MD.emu</title>
+  <meta name="theme-color" content="#07080f" />
+  <title>MD.EMU WEB // 16-BIT GENESIS ENGINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-deep: #07080f;
+      --bg-panel: #101324;
+      --sega-blue: #0095ff;
+      --arcade-red: #ff1e42;
+      --pixel-gold: #ffd400;
+      --pixel-cyan: #00f0ff;
+      --border-dim: #2b3259;
+      --text-main: #eef2ff;
+      --text-muted: #8b95c9;
+      --pixel-font: "Press Start 2P", "Courier New", Courier, monospace;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -19,118 +36,242 @@
       height: 100vh;
       height: 100dvh;
       background: #000;
-      color: #e5e5e5;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      font-family: var(--pixel-font);
       overflow: hidden;
     }
 
-    /* منوی کلاسیک شبیه MD.emu */
+    /* ==================== RETRO HOME SCREEN ==================== */
     #launcher {
       position: fixed;
       inset: 0;
-      background: #0d0d0d;
+      background-color: var(--bg-deep);
+      background-image:
+        linear-gradient(rgba(0, 149, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 149, 255, 0.07) 1px, transparent 1px),
+        radial-gradient(circle at 50% 15%, rgba(0, 149, 255, 0.18), transparent 60%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      overflow-y: auto;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
       z-index: 20;
     }
 
-    .md-header {
-      height: 48px;
-      background: #1a1a1a;
-      border-bottom: 1px solid #2c2c2c;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      font-size: 17px;
-      font-weight: 500;
-      color: #fff;
-    }
-
-    .md-header span {
-      font-size: 12px;
-      color: #888;
-    }
-
-    .md-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .md-item {
-      padding: 16px 18px;
-      border-bottom: 1px solid #1f1f1f;
-      font-size: 16px;
-      color: #eaeaea;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    .md-item:active {
-      background: #252525;
-    }
-
-    .md-item small {
-      color: #777;
-      font-size: 12px;
-    }
-
-    .md-item.highlight {
-      color: #60a5fa;
-      font-weight: 600;
-    }
-
-    #status-bar {
-      padding: 10px 16px;
-      background: #141414;
-      border-top: 1px solid #242424;
-      font-size: 13px;
-      color: #fbbf24;
-      min-height: 38px;
-    }
-
-    /* صفحه آماده به کار تمام‌صفحه بعد از انتخاب فایل */
-    #ready-overlay {
+    #launcher::after {
+      content: "";
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.94);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 30;
-      padding: 20px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 1;
+    }
+
+    .console-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 470px;
+      background: var(--bg-panel);
+      border: 4px solid var(--sega-blue);
+      box-shadow:
+        0 0 0 4px #05060c,
+        0 0 28px rgba(0, 149, 255, 0.28),
+        inset 0 0 24px rgba(0, 0, 0, 0.65);
+      padding: 22px 18px 18px;
       text-align: center;
     }
 
-    #ready-title {
-      font-size: 18px;
-      margin-bottom: 18px;
-      color: #ccc;
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border-dim);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      font-size: 8px;
+      color: var(--pixel-cyan);
+      letter-spacing: 0.5px;
     }
 
-    #go-fullscreen-btn {
-      background: #1f1f1f;
+    .led {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #22ff66;
+      box-shadow: 0 0 8px #22ff66;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .cart-icon {
+      width: 68px;
+      height: 52px;
+      margin: 0 auto 12px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .brand-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.3;
       color: #fff;
-      border: 1px solid #555;
-      border-radius: 8px;
-      padding: 14px 32px;
-      font-size: 16px;
-      font-weight: 600;
+      text-shadow: 3px 3px 0 var(--sega-blue), 6px 6px 0 #091836;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      margin: 0 0 18px;
+      font-size: 9px;
+      line-height: 1.7;
+      color: var(--pixel-gold);
+    }
+
+    .slot-box {
+      background: #080a14;
+      border: 3px dashed var(--border-dim);
+      padding: 16px 12px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #launcher.dragover .slot-box {
+      border-color: var(--pixel-cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .slot-label {
+      font-size: 8px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .loaded-rom-name {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 8px;
+      background: rgba(0, 240, 255, 0.09);
+      border: 2px solid var(--pixel-cyan);
+      color: var(--pixel-cyan);
+      font-size: 9px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .px-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 12px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      line-height: 1.4;
+      color: #fff;
+      border: 0;
       cursor: pointer;
+      text-transform: uppercase;
+      position: relative;
+      transition: transform 0.08s ease;
     }
 
-    #go-fullscreen-btn:active {
-      background: #333;
-      transform: scale(0.97);
+    .px-btn:active {
+      transform: translateY(3px);
     }
 
-    /* صفحه نمایش شبیه‌ساز */
+    .px-btn-blue {
+      background: #0066cc;
+      box-shadow:
+        inset -3px -3px 0 #003d80,
+        inset 3px 3px 0 #47b2ff,
+        0 4px 0 #001f40;
+    }
+
+    .px-btn-red {
+      background: var(--arcade-red);
+      box-shadow:
+        inset -3px -3px 0 #99001c,
+        inset 3px 3px 0 #ff758c,
+        0 4px 0 #4d000e;
+      margin-top: 10px;
+      display: none;
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    .px-btn-gold {
+      background: #c78f00;
+      box-shadow:
+        inset -3px -3px 0 #7a5500,
+        inset 3px 3px 0 #ffe566,
+        0 4px 0 #3d2a00;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .opt-tile {
+      background: #0a0d1a;
+      border: 2px solid var(--border-dim);
+      padding: 10px 8px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .opt-tile:active {
+      border-color: var(--pixel-cyan);
+    }
+
+    .opt-key {
+      display: block;
+      font-size: 7px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .opt-val {
+      display: block;
+      font-size: 9px;
+      color: var(--pixel-gold);
+    }
+
+    #status-line {
+      min-height: 16px;
+      font-size: 8px;
+      line-height: 1.6;
+      color: #66ff99;
+      margin-top: 6px;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border-dim);
+      font-size: 7px;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    /* ==================== EMULATOR STAGE ==================== */
     #stage {
       position: fixed;
       inset: 0;
@@ -138,280 +279,908 @@
       height: 100%;
       background: #000;
       display: none;
+      z-index: 10;
     }
 
-    #game {
-      width: 100%;
-      height: 100%;
+    #game,
+    #game > div,
+    .ejs_parent,
+    .ejs_game {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      background: #000 !important;
     }
 
-    /* بازسازی دقیق ظاهر کنترلر لمسی MD.emu */
-    #md-dpad {
-      width: 138px !important;
-      height: 138px !important;
-      border-radius: 50% !important;
-      background-color: rgba(15, 15, 15, 0.42) !important;
-      background-repeat: no-repeat !important;
-      background-position: center !important;
-      background-size: 100% 100% !important;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Ccircle cx='70' cy='70' r='67' fill='rgba(10,10,10,0.45)' stroke='rgba(180,180,180,0.32)' stroke-width='2.5'/%3E%3Ccircle cx='70' cy='70' r='63' fill='none' stroke='rgba(0,0,0,0.65)' stroke-width='2'/%3E%3Cpath d='M54 14 H86 V54 H126 V86 H86 V126 H54 V86 H14 V54 H54 Z' fill='rgba(35,35,35,0.45)' stroke='rgba(170,170,170,0.32)' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
-      box-shadow: 0 0 12px rgba(0, 0, 0, 0.5) !important;
+    #game canvas {
+      image-rendering: pixelated !important;
+      image-rendering: crisp-edges !important;
     }
 
-    #md-dpad svg,
-    #md-dpad img {
+    /* Hide EmulatorJS default touch controls & cluttered bars */
+    .ejs_virtualGamepad_parent,
+    .ejs_menu_bar,
+    .ejs_context_menu {
+      display: none !important;
+      visibility: hidden !important;
       opacity: 0 !important;
       pointer-events: none !important;
     }
 
-    #md-a,
-    #md-b,
-    #md-c {
-      width: 56px !important;
-      height: 56px !important;
-      border-radius: 50% !important;
-      background: rgba(12, 12, 12, 0.48) !important;
-      border: 2px solid rgba(175, 175, 175, 0.34) !important;
-      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
-      color: rgba(215, 215, 215, 0.78) !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-      font-size: 20px !important;
-      font-weight: 400 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 0 !important;
+    /* Optional CRT scanlines during gameplay */
+    #crt-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 1px,
+        transparent 1px,
+        transparent 3px
+      );
     }
 
-    #md-a:active,
-    #md-b:active,
-    #md-c:active {
-      background: rgba(70, 70, 70, 0.65) !important;
-      border-color: rgba(255, 255, 255, 0.65) !important;
+    /* ==================== AUTHENTIC MD.EMU TOUCH OVERLAY ==================== */
+    #md-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    #md-start {
-      width: 56px !important;
-      height: 25px !important;
-      border-radius: 13px !important;
-      background: rgba(12, 12, 12, 0.48) !important;
-      border: 1.8px solid rgba(175, 175, 175, 0.34) !important;
-      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55) !important;
-      color: rgba(215, 215, 215, 0.78) !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-      font-size: 11px !important;
-      font-weight: 400 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 0 !important;
+    /* Tiny unobtrusive menu button (top-right) */
+    #menu-toggle {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top, 10px));
+      right: max(12px, env(safe-area-inset-right, 12px));
+      width: 34px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(15, 15, 15, 0.42);
+      border: 1.5px solid rgba(180, 180, 180, 0.3);
+      color: rgba(220, 220, 220, 0.72);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
-    #md-start:active {
-      background: rgba(70, 70, 70, 0.65) !important;
+    #menu-toggle:active {
+      background: rgba(60, 60, 60, 0.65);
+    }
+
+    /* Exact MD.emu Circular Carved D-Pad (Bottom-Left) */
+    #md-dpad {
+      position: fixed;
+      left: max(22px, env(safe-area-inset-left, 22px));
+      bottom: max(24px, env(safe-area-inset-bottom, 24px));
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      pointer-events: auto;
+      touch-action: none;
+      background: radial-gradient(circle, rgba(25, 25, 25, 0.38) 0%, rgba(10, 10, 10, 0.56) 100%);
+      border: 2.5px solid rgba(175, 175, 175, 0.34);
+      box-shadow:
+        inset 0 0 0 3px rgba(0, 0, 0, 0.6),
+        0 4px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-svg {
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .dpad-arm {
+      fill: rgba(45, 45, 45, 0.42);
+      stroke: rgba(185, 185, 185, 0.32);
+      stroke-width: 1.8;
+      transition: fill 0.05s ease;
+    }
+
+    .dpad-arm.active {
+      fill: rgba(210, 210, 210, 0.35);
+    }
+
+    /* Exact MD.emu Right Buttons Cluster */
+    #md-right-pad {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right, 18px));
+      bottom: max(28px, env(safe-area-inset-bottom, 28px));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    #row-xyz {
+      display: none;
+    }
+
+    #md-overlay.mode-6btn #row-xyz {
+      display: flex;
+    }
+
+    .md-pill-btn {
+      width: 58px;
+      height: 26px;
+      border-radius: 13px;
+      background: rgba(12, 12, 12, 0.48);
+      border: 1.8px solid rgba(175, 175, 175, 0.36);
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+      color: rgba(215, 215, 215, 0.78);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      touch-action: none;
+      margin-bottom: 10px;
+    }
+
+    .md-circle-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(12, 12, 12, 0.48);
+      border: 2px solid rgba(175, 175, 175, 0.36);
+      box-shadow:
+        inset 0 0 0 3px rgba(0, 0, 0, 0.58),
+        0 2px 8px rgba(0, 0, 0, 0.4);
+      color: rgba(218, 218, 218, 0.8);
+      font-size: 21px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .md-circle-btn.pressed,
+    .md-pill-btn.pressed {
+      background: rgba(95, 95, 95, 0.65);
+      border-color: rgba(255, 255, 255, 0.7);
+      color: #fff;
+      transform: scale(0.95);
+    }
+
+    /* Compact portrait adjustments */
+    @media (orientation: portrait) and (max-width: 500px) {
+      #md-dpad {
+        width: 126px;
+        height: 126px;
+        left: 14px;
+        bottom: 24px;
+      }
+      #md-right-pad {
+        right: 12px;
+        bottom: 26px;
+        gap: 10px;
+      }
+      .btn-row {
+        gap: 8px;
+      }
+      .md-circle-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 18px;
+      }
+      .md-pill-btn {
+        width: 50px;
+        height: 24px;
+        font-size: 10px;
+        margin-bottom: 6px;
+      }
+    }
+
+    /* ==================== MD.EMU QUICK MENU MODAL ==================== */
+    #quick-menu {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: var(--pixel-font);
+    }
+
+    .qm-card {
+      width: 100%;
+      max-width: 340px;
+      background: #111424;
+      border: 3px solid var(--sega-blue);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.9);
+      padding: 14px;
+    }
+
+    .qm-title {
+      font-size: 11px;
+      color: var(--pixel-cyan);
+      text-align: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--border-dim);
+    }
+
+    .qm-btn {
+      width: 100%;
+      background: #1a1f38;
+      color: #fff;
+      border: 2px solid var(--border-dim);
+      padding: 11px 10px;
+      margin-bottom: 8px;
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .qm-btn:active {
+      border-color: var(--pixel-cyan);
+      background: #242b4d;
+    }
+
+    .qm-btn.danger {
+      border-color: #7a1c2d;
+      color: #ff7a90;
+    }
+
+    #toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 14, 28, 0.92);
+      border: 2px solid var(--pixel-cyan);
+      color: var(--pixel-cyan);
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      padding: 8px 14px;
+      z-index: 50;
+      display: none;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
+
+  <!-- ==================== PIXEL RETRO LAUNCHER ==================== -->
   <div id="launcher">
-    <div class="md-header">
-      <div>MD.emu</div>
-      <span>Genesis Plus GX</span>
-    </div>
-    <ul class="md-list">
-      <li class="md-item highlight" id="auto-item" style="display:none;">
-        <span>▶ Comix Zone (USA).md</span>
-        <small>Ready</small>
-      </li>
-      <li>
-        <label for="rom-input" class="md-item">
-          <span>Load Game (.md / .bin / .gen / .zip)</span>
-          <small>Browse</small>
-        </label>
+    <div class="console-shell">
+      <div class="top-strip">
+        <span><span class="led"></span>POWER ON</span>
+        <span>GENESIS PLUS GX</span>
+      </div>
+
+      <!-- 16-bit Pixel Cartridge SVG -->
+      <svg class="cart-icon" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="1" width="30" height="24" fill="#1d2238" />
+        <rect x="3" y="0" width="28" height="2" fill="#3a4570" />
+        <rect x="2" y="1" width="2" height="24" fill="#3a4570" />
+        <rect x="30" y="1" width="2" height="24" fill="#0d101c" />
+        <rect x="2" y="23" width="30" height="2" fill="#0d101c" />
+        <rect x="6" y="4" width="22" height="12" fill="#0095ff" />
+        <rect x="7" y="5" width="20" height="4" fill="#ff1e42" />
+        <rect x="9" y="11" width="16" height="2" fill="#ffd400" />
+        <rect x="7" y="18" width="20" height="4" fill="#0b0d17" />
+        <rect x="9" y="19" width="2" height="3" fill="#ffd400" />
+        <rect x="13" y="19" width="2" height="3" fill="#ffd400" />
+        <rect x="17" y="19" width="2" height="3" fill="#ffd400" />
+        <rect x="21" y="19" width="2" height="3" fill="#ffd400" />
+      </svg>
+
+      <h1 class="brand-title">MD.EMU WEB</h1>
+      <p class="brand-sub">16-BIT SEGA MEGA DRIVE / GENESIS</p>
+
+      <button id="hosted-rom-btn" class="px-btn px-btn-gold">▶ PLAY COMIX ZONE</button>
+
+      <div class="slot-box">
+        <div class="slot-label">SUPPORTED: .MD / .BIN / .GEN / .SMD / .ZIP</div>
+        <div id="loaded-rom-name" class="loaded-rom-name"></div>
+
+        <label for="rom-input" class="px-btn px-btn-blue">INSERT ROM CARTRIDGE</label>
         <input type="file" id="rom-input" accept=".md,.bin,.gen,.smd,.zip" hidden />
-      </li>
-      <li class="md-item" id="fs-item">
-        <span>Enter Fullscreen Mode</span>
-        <small>Tap</small>
-      </li>
-    </ul>
-    <div id="status-bar">Select a Sega Genesis ROM to start.</div>
+
+        <button id="start-game-btn" class="px-btn px-btn-red">▶ PRESS START (FULLSCREEN)</button>
+      </div>
+
+      <div class="options-grid">
+        <div class="opt-tile" id="opt-pad">
+          <span class="opt-key">CONTROLLER</span>
+          <span class="opt-val" id="opt-pad-val">3-BTN (MD.EMU)</span>
+        </div>
+        <div class="opt-tile" id="opt-crt">
+          <span class="opt-key">CRT SCANLINES</span>
+          <span class="opt-val" id="opt-crt-val">OFF</span>
+        </div>
+      </div>
+
+      <div id="status-line">READY. INSERT CARTRIDGE TO BEGIN.</div>
+
+      <div class="footer-note">
+        TOUCH: MD.EMU MULTI-TOUCH PAD &bull; KEYBOARD: ARROWS + Z/X/C + ENTER
+      </div>
+    </div>
   </div>
 
-  <div id="ready-overlay">
-    <div id="ready-title">Comix Zone</div>
-    <button id="go-fullscreen-btn">▶ Start Game (Fullscreen)</button>
-  </div>
-
+  <!-- ==================== EMULATOR CANVAS ==================== -->
   <div id="stage">
     <div id="game"></div>
   </div>
 
+  <div id="crt-layer"></div>
+
+  <!-- ==================== MD.EMU TOUCH OVERLAY ==================== -->
+  <div id="md-overlay">
+    <button id="menu-toggle" aria-label="Menu">≡</button>
+
+    <div id="md-dpad" aria-label="D-Pad">
+      <svg class="dpad-svg" viewBox="0 0 140 140">
+        <!-- Up -->
+        <path id="arm-up" class="dpad-arm" d="M52 14 H88 V52 H52 Z" />
+        <!-- Down -->
+        <path id="arm-down" class="dpad-arm" d="M52 88 H88 V126 H52 Z" />
+        <!-- Left -->
+        <path id="arm-left" class="dpad-arm" d="M14 52 H52 V88 H14 Z" />
+        <!-- Right -->
+        <path id="arm-right" class="dpad-arm" d="M88 52 H126 V88 H88 Z" />
+        <!-- Center Hub -->
+        <rect x="52" y="52" width="36" height="36" fill="rgba(25,25,25,0.45)" />
+        <circle cx="70" cy="70" r="10" fill="rgba(10,10,10,0.45)" stroke="rgba(160,160,160,0.22)" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <div id="md-right-pad">
+      <div class="md-pill-btn" data-btn="3">Start</div>
+
+      <div class="btn-row" id="row-xyz">
+        <div class="md-circle-btn" data-btn="10">X</div>
+        <div class="md-circle-btn" data-btn="9">Y</div>
+        <div class="md-circle-btn" data-btn="11">Z</div>
+      </div>
+
+      <div class="btn-row" id="row-abc">
+        <div class="md-circle-btn" data-btn="1">A</div>
+        <div class="md-circle-btn" data-btn="0">B</div>
+        <div class="md-circle-btn" data-btn="8">C</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK MENU ==================== -->
+  <div id="quick-menu">
+    <div class="qm-card">
+      <div class="qm-title">MD.EMU SYSTEM MENU</div>
+      <button class="qm-btn" id="qm-resume"><span>RESUME GAME</span><span>▶</span></button>
+      <button class="qm-btn" id="qm-save"><span>SAVE STATE</span><span>SLOT 1</span></button>
+      <button class="qm-btn" id="qm-load"><span>LOAD STATE</span><span>SLOT 1</span></button>
+      <button class="qm-btn" id="qm-pad"><span>PAD LAYOUT</span><span id="qm-pad-lbl">3-BTN</span></button>
+      <button class="qm-btn" id="qm-crt"><span>CRT FILTER</span><span id="qm-crt-lbl">OFF</span></button>
+      <button class="qm-btn" id="qm-mute"><span>AUDIO</span><span id="qm-mute-lbl">ON</span></button>
+      <button class="qm-btn" id="qm-fs"><span>FULLSCREEN</span><span>⛶</span></button>
+      <button class="qm-btn" id="qm-reset"><span>RESET CONSOLE</span><span>↺</span></button>
+      <button class="qm-btn danger" id="qm-eject"><span>EJECT / NEW ROM</span><span>⏏</span></button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
   <script>
-    const launcher = document.getElementById("launcher");
-    const readyOverlay = document.getElementById("ready-overlay");
-    const readyTitle = document.getElementById("ready-title");
-    const goBtn = document.getElementById("go-fullscreen-btn");
-    const stage = document.getElementById("stage");
-    const statusBar = document.getElementById("status-bar");
-    const romInput = document.getElementById("rom-input");
-    const autoItem = document.getElementById("auto-item");
+    (function () {
+      "use strict";
 
-    let pendingRomUrl = null;
-    let pendingTitle = "Sega Genesis";
-    let booted = false;
+      /* ==================== DOM ELEMENTS ==================== */
+      const launcher = document.getElementById("launcher");
+      const stage = document.getElementById("stage");
+      const crtLayer = document.getElementById("crt-layer");
+      const mdOverlay = document.getElementById("md-overlay");
+      const romInput = document.getElementById("rom-input");
+      const loadedRomName = document.getElementById("loaded-rom-name");
+      const startGameBtn = document.getElementById("start-game-btn");
+      const hostedRomBtn = document.getElementById("hosted-rom-btn");
+      const statusLine = document.getElementById("status-line");
 
-    async function requestFullAndLandscape() {
-      try {
-        const el = document.documentElement;
-        if (!document.fullscreenElement && el.requestFullscreen) {
-          await el.requestFullscreen();
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape").catch(() => {});
-        }
-      } catch (_) {}
-    }
+      const optPad = document.getElementById("opt-pad");
+      const optPadVal = document.getElementById("opt-pad-val");
+      const optCrt = document.getElementById("opt-crt");
+      const optCrtVal = document.getElementById("opt-crt-val");
 
-    document.getElementById("fs-item").addEventListener("click", requestFullAndLandscape);
+      const dpadEl = document.getElementById("md-dpad");
+      const armUp = document.getElementById("arm-up");
+      const armDown = document.getElementById("arm-down");
+      const armLeft = document.getElementById("arm-left");
+      const armRight = document.getElementById("arm-right");
 
-    async function checkHostedRom() {
-      if (location.protocol === "file:") return;
-      for (const path of ["./comix.md", "./Comix Zone (USA).md", "./comix.zip"]) {
+      const menuToggle = document.getElementById("menu-toggle");
+      const quickMenu = document.getElementById("quick-menu");
+      const qmPadLbl = document.getElementById("qm-pad-lbl");
+      const qmCrtLbl = document.getElementById("qm-crt-lbl");
+      const qmMuteLbl = document.getElementById("qm-mute-lbl");
+      const toastEl = document.getElementById("toast");
+
+      /* ==================== STATE ==================== */
+      let selectedRomUrl = null;
+      let selectedRomTitle = "Sega Genesis";
+      let hostedRomUrl = null;
+      let isSixButton = false;
+      let isCrtOn = false;
+      let isMuted = false;
+      let hasBooted = false;
+      let overlayActive = false;
+      let savedStateSlot = null;
+      let toastTimer = null;
+
+      /* RetroPad index map for Genesis Plus GX (segaMD):
+         0=B, 1=A, 2=Mode, 3=Start, 4=Up, 5=Down, 6=Left, 7=Right, 8=C, 9=Y, 10=X, 11=Z */
+      const BTN = {
+        B: 0, A: 1, MODE: 2, START: 3,
+        UP: 4, DOWN: 5, LEFT: 6, RIGHT: 7,
+        C: 8, Y: 9, X: 10, Z: 11
+      };
+
+      const FALLBACK_KEY = {
+        0: { key: "x", code: "KeyX", keyCode: 88 },
+        1: { key: "z", code: "KeyZ", keyCode: 90 },
+        2: { key: "Shift", code: "ShiftRight", keyCode: 16 },
+        3: { key: "Enter", code: "Enter", keyCode: 13 },
+        4: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
+        5: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
+        6: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
+        7: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
+        8: { key: "c", code: "KeyC", keyCode: 67 },
+        9: { key: "s", code: "KeyS", keyCode: 83 },
+        10: { key: "a", code: "KeyA", keyCode: 65 },
+        11: { key: "d", code: "KeyD", keyCode: 68 }
+      };
+
+      const inputState = new Map();
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.display = "none";
+        }, 1600);
+      }
+
+      function syncOptionsUI() {
+        optPadVal.textContent = isSixButton ? "6-BTN (ARCADE)" : "3-BTN (MD.EMU)";
+        qmPadLbl.textContent = isSixButton ? "6-BTN" : "3-BTN";
+        mdOverlay.classList.toggle("mode-6btn", isSixButton);
+
+        optCrtVal.textContent = isCrtOn ? "ON" : "OFF";
+        qmCrtLbl.textContent = isCrtOn ? "ON" : "OFF";
+        crtLayer.style.display = (isCrtOn && overlayActive) ? "block" : "none";
+      }
+
+      optPad.addEventListener("click", () => {
+        isSixButton = !isSixButton;
+        syncOptionsUI();
+      });
+
+      optCrt.addEventListener("click", () => {
+        isCrtOn = !isCrtOn;
+        syncOptionsUI();
+      });
+
+      /* ==================== FULLSCREEN & ORIENTATION ==================== */
+      async function enterFullscreen() {
         try {
-          const res = await fetch(encodeURI(path), { method: "HEAD", cache: "no-cache" });
-          if (res.ok) {
-            pendingRomUrl = encodeURI(path);
-            pendingTitle = "Comix Zone";
-            autoItem.style.display = "flex";
-            break;
+          const el = document.documentElement;
+          if (!document.fullscreenElement) {
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape").catch(() => {});
           }
         } catch (_) {}
       }
-    }
 
-    autoItem.addEventListener("click", () => {
-      if (pendingRomUrl) launchEmulator(pendingRomUrl, pendingTitle);
-    });
+      /* ==================== INPUT DISPATCHER ==================== */
+      function setButton(btnIndex, isDown) {
+        const prev = !!inputState.get(btnIndex);
+        if (prev === isDown) return;
+        inputState.set(btnIndex, isDown);
 
-    romInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      pendingRomUrl = URL.createObjectURL(file);
-      pendingTitle = file.name.replace(/\.[^/.]+$/, "");
-      readyTitle.textContent = pendingTitle;
-      readyOverlay.style.display = "flex";
-    });
-
-    goBtn.addEventListener("click", () => {
-      if (pendingRomUrl) launchEmulator(pendingRomUrl, pendingTitle);
-    });
-
-    function launchEmulator(romUrl, title) {
-      if (booted) return;
-      booted = true;
-      requestFullAndLandscape();
-      readyOverlay.style.display = "none";
-      statusBar.textContent = "Loading Genesis Plus GX core...";
-
-      window.EJS_player = "#game";
-      window.EJS_core = "segaMD";
-      window.EJS_gameName = title;
-      window.EJS_gameUrl = romUrl;
-      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-      window.EJS_startOnLoaded = true;
-      window.EJS_threads = false;
-      window.EJS_color = "#888888";
-      window.EJS_backgroundColor = "#000000";
-      window.EJS_AdUrl = "";
-
-      window.EJS_Buttons = {
-        playPause: true,
-        restart: true,
-        mute: true,
-        settings: false,
-        fullscreen: true,
-        saveState: true,
-        loadState: true,
-        screenRecord: false,
-        gamepad: false,
-        cheat: false,
-        volume: false,
-        saveSavFiles: false,
-        loadSavFiles: false,
-        quickSave: true,
-        quickLoad: true,
-        screenshot: false,
-        cacheManager: false
-      };
-
-      window.EJS_VirtualGamepadSettings = [
-        {
-          type: "dpad",
-          id: "md-dpad",
-          location: "left",
-          left: "18px",
-          bottom: "18px",
-          joystickInput: false,
-          inputValues: [4, 5, 6, 7]
-        },
-        {
-          type: "button",
-          text: "A",
-          id: "md-a",
-          location: "right",
-          right: "152px",
-          bottom: "24px",
-          bold: false,
-          input_value: 1
-        },
-        {
-          type: "button",
-          text: "B",
-          id: "md-b",
-          location: "right",
-          right: "85px",
-          bottom: "24px",
-          bold: false,
-          input_value: 0
-        },
-        {
-          type: "button",
-          text: "C",
-          id: "md-c",
-          location: "right",
-          right: "18px",
-          bottom: "24px",
-          bold: false,
-          input_value: 8
-        },
-        {
-          type: "button",
-          text: "Start",
-          id: "md-start",
-          location: "right",
-          right: "18px",
-          bottom: "108px",
-          fontSize: "11px",
-          bold: false,
-          input_value: 3
+        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+        if (gm && typeof gm.simulateInput === "function") {
+          gm.simulateInput(0, btnIndex, isDown ? 1 : 0);
+          return;
         }
-      ];
 
-      const script = document.createElement("script");
-      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-      script.onload = () => {
-        launcher.style.display = "none";
-        stage.style.display = "block";
-      };
-      script.onerror = () => {
-        booted = false;
-        statusBar.textContent = "Failed to load core. Check VPN and try again.";
-      };
-      document.body.appendChild(script);
-    }
+        const k = FALLBACK_KEY[btnIndex];
+        if (k) {
+          window.dispatchEvent(new KeyboardEvent(isDown ? "keydown" : "keyup", {
+            key: k.key,
+            code: k.code,
+            keyCode: k.keyCode,
+            which: k.keyCode,
+            bubbles: true
+          }));
+        }
+      }
 
-    checkHostedRom();
+      function releaseAllInputs() {
+        for (const [btnIndex, down] of inputState.entries()) {
+          if (down) setButton(btnIndex, false);
+        }
+        armUp.classList.remove("active");
+        armDown.classList.remove("active");
+        armLeft.classList.remove("active");
+        armRight.classList.remove("active");
+        document.querySelectorAll(".pressed").forEach((el) => el.classList.remove("pressed"));
+      }
+
+      window.addEventListener("blur", releaseAllInputs);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) releaseAllInputs();
+      });
+
+      /* ==================== 8-WAY MD.EMU D-PAD ==================== */
+      let dpadPointerId = null;
+
+      function updateDpadFromPoint(clientX, clientY) {
+        const rect = dpadEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const deadzone = rect.width * 0.08;
+
+        let u = false, d = false, l = false, r = false;
+        if (dist >= deadzone) {
+          const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+          r = (angle > -67.5 && angle < 67.5);
+          d = (angle > 22.5 && angle < 157.5);
+          l = (angle > 112.5 || angle < -112.5);
+          u = (angle > -157.5 && angle < -22.5);
+        }
+
+        setButton(BTN.UP, u);
+        setButton(BTN.DOWN, d);
+        setButton(BTN.LEFT, l);
+        setButton(BTN.RIGHT, r);
+
+        armUp.classList.toggle("active", u);
+        armDown.classList.toggle("active", d);
+        armLeft.classList.toggle("active", l);
+        armRight.classList.toggle("active", r);
+      }
+
+      function clearDpad() {
+        dpadPointerId = null;
+        setButton(BTN.UP, false);
+        setButton(BTN.DOWN, false);
+        setButton(BTN.LEFT, false);
+        setButton(BTN.RIGHT, false);
+        armUp.classList.remove("active");
+        armDown.classList.remove("active");
+        armLeft.classList.remove("active");
+        armRight.classList.remove("active");
+      }
+
+      dpadEl.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (dpadPointerId !== null) return;
+        dpadPointerId = e.pointerId;
+        dpadEl.setPointerCapture(e.pointerId);
+        updateDpadFromPoint(e.clientX, e.clientY);
+      });
+
+      dpadEl.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== dpadPointerId) return;
+        e.preventDefault();
+        updateDpadFromPoint(e.clientX, e.clientY);
+      });
+
+      dpadEl.addEventListener("pointerup", (e) => {
+        if (e.pointerId === dpadPointerId) clearDpad();
+      });
+
+      dpadEl.addEventListener("pointercancel", (e) => {
+        if (e.pointerId === dpadPointerId) clearDpad();
+      });
+
+      dpadEl.addEventListener("lostpointercapture", () => {
+        if (dpadPointerId !== null) clearDpad();
+      });
+
+      /* ==================== MULTI-TOUCH ACTION BUTTONS ==================== */
+      document.querySelectorAll("[data-btn]").forEach((btnEl) => {
+        const btnIndex = Number(btnEl.dataset.btn);
+        const activeIds = new Set();
+
+        btnEl.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          activeIds.add(e.pointerId);
+          btnEl.setPointerCapture(e.pointerId);
+          btnEl.classList.add("pressed");
+          setButton(btnIndex, true);
+        });
+
+        const release = (e) => {
+          if (!activeIds.has(e.pointerId)) return;
+          activeIds.delete(e.pointerId);
+          if (activeIds.size === 0) {
+            btnEl.classList.remove("pressed");
+            setButton(btnIndex, false);
+          }
+        };
+
+        btnEl.addEventListener("pointerup", release);
+        btnEl.addEventListener("pointercancel", release);
+        btnEl.addEventListener("lostpointercapture", () => {
+          activeIds.clear();
+          btnEl.classList.remove("pressed");
+          setButton(btnIndex, false);
+        });
+      });
+
+      /* Prevent long-press context menu on controls */
+      mdOverlay.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      /* ==================== ROM SELECTION & AUTO-DETECT ==================== */
+      function loadRomFile(file) {
+        if (!file) return;
+        if (selectedRomUrl && selectedRomUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(selectedRomUrl);
+        }
+        selectedRomUrl = URL.createObjectURL(file);
+        selectedRomTitle = file.name.replace(/\.[^/.]+$/, "");
+        loadedRomName.textContent = "CARTRIDGE: " + selectedRomTitle.toUpperCase();
+        loadedRomName.style.display = "block";
+        startGameBtn.style.display = "inline-flex";
+        statusLine.textContent = "ROM READY. PRESS START TO LAUNCH.";
+        statusLine.style.color = "#66ff99";
+      }
+
+      romInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadRomFile(e.target.files[0]);
+        }
+      });
+
+      window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        launcher.classList.add("dragover");
+      });
+
+      window.addEventListener("dragleave", () => {
+        launcher.classList.remove("dragover");
+      });
+
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        launcher.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadRomFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      async function detectHostedRom() {
+        if (location.protocol === "file:") return;
+        const candidates = ["./comix.md", "./Comix Zone (USA).md", "./comix.zip"];
+        for (const path of candidates) {
+          try {
+            const res = await fetch(encodeURI(path), { method: "HEAD", cache: "no-cache" });
+            if (res.ok) {
+              hostedRomUrl = encodeURI(path);
+              hostedRomBtn.style.display = "inline-flex";
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      /* ==================== BOOT GENESIS PLUS GX CORE ==================== */
+      function activateOverlay() {
+        if (overlayActive) return;
+        overlayActive = true;
+        mdOverlay.style.display = "block";
+        syncOptionsUI();
+      }
+
+      function bootCore(romUrl, title) {
+        if (hasBooted || !romUrl) return;
+        hasBooted = true;
+        enterFullscreen();
+
+        statusLine.textContent = "LOADING GENESIS PLUS GX CORE...";
+        statusLine.style.color = "#ffd400";
+
+        window.EJS_player = "#game";
+        window.EJS_core = "segaMD";
+        window.EJS_gameName = title || "Sega Genesis";
+        window.EJS_gameUrl = romUrl;
+        window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+        window.EJS_startOnLoaded = true;
+        window.EJS_threads = false;
+        window.EJS_color = "#0095ff";
+        window.EJS_backgroundColor = "#000000";
+        window.EJS_AdUrl = "";
+        window.EJS_VirtualGamepadSettings = [];
+        window.EJS_defaultControls = {
+          0: {
+            0: { value: "x" },
+            1: { value: "z" },
+            2: { value: "shift" },
+            3: { value: "enter" },
+            4: { value: "up arrow" },
+            5: { value: "down arrow" },
+            6: { value: "left arrow" },
+            7: { value: "right arrow" },
+            8: { value: "c" },
+            9: { value: "s" },
+            10: { value: "a" },
+            11: { value: "d" }
+          }
+        };
+
+        window.EJS_onGameStart = () => {
+          activateOverlay();
+        };
+
+        const script = document.createElement("script");
+        script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+        script.onload = () => {
+          launcher.style.display = "none";
+          stage.style.display = "block";
+
+          /* Safety fallback: activate overlay as soon as core starts running */
+          const watchStart = setInterval(() => {
+            if (overlayActive) {
+              clearInterval(watchStart);
+              return;
+            }
+            const emu = window.EJS_emulator;
+            if (emu && (emu.started || (emu.gameManager && emu.gameManager.functions))) {
+              activateOverlay();
+              clearInterval(watchStart);
+            }
+          }, 250);
+        };
+        script.onerror = () => {
+          hasBooted = false;
+          statusLine.textContent = "CORE DOWNLOAD FAILED. CHECK VPN / CONNECTION.";
+          statusLine.style.color = "#ff5566";
+        };
+        document.body.appendChild(script);
+      }
+
+      startGameBtn.addEventListener("click", () => {
+        bootCore(selectedRomUrl, selectedRomTitle);
+      });
+
+      hostedRomBtn.addEventListener("click", () => {
+        bootCore(hostedRomUrl, "Comix Zone");
+      });
+
+      /* ==================== QUICK MENU ACTIONS ==================== */
+      function setPaused(paused) {
+        const emu = window.EJS_emulator;
+        if (!emu) return;
+        try {
+          if (typeof emu.pause === "function") emu.pause(paused);
+          else if (emu.gameManager && typeof emu.gameManager.toggleMainLoop === "function") {
+            emu.gameManager.toggleMainLoop(paused ? 0 : 1);
+          }
+        } catch (_) {}
+      }
+
+      function openMenu() {
+        releaseAllInputs();
+        setPaused(true);
+        quickMenu.style.display = "flex";
+      }
+
+      function closeMenu() {
+        quickMenu.style.display = "none";
+        setPaused(false);
+      }
+
+      menuToggle.addEventListener("click", openMenu);
+      document.getElementById("qm-resume").addEventListener("click", closeMenu);
+
+      document.getElementById("qm-save").addEventListener("click", () => {
+        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+        if (gm && typeof gm.getState === "function") {
+          try {
+            savedStateSlot = gm.getState();
+            closeMenu();
+            showToast("STATE SAVED");
+          } catch (_) {
+            showToast("SAVE FAILED");
+          }
+        }
+      });
+
+      document.getElementById("qm-load").addEventListener("click", () => {
+        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+        if (!savedStateSlot) {
+          showToast("NO SAVED STATE");
+          return;
+        }
+        if (gm && typeof gm.loadState === "function") {
+          try {
+            gm.loadState(savedStateSlot);
+            closeMenu();
+            showToast("STATE LOADED");
+          } catch (_) {
+            showToast("LOAD FAILED");
+          }
+        }
+      });
+
+      document.getElementById("qm-pad").addEventListener("click", () => {
+        isSixButton = !isSixButton;
+        syncOptionsUI();
+        showToast(isSixButton ? "6-BUTTON PAD" : "3-BUTTON PAD");
+      });
+
+      document.getElementById("qm-crt").addEventListener("click", () => {
+        isCrtOn = !isCrtOn;
+        syncOptionsUI();
+      });
+
+      document.getElementById("qm-mute").addEventListener("click", () => {
+        isMuted = !isMuted;
+        qmMuteLbl.textContent = isMuted ? "MUTED" : "ON";
+        const emu = window.EJS_emulator;
+        if (emu && typeof emu.setVolume === "function") {
+          emu.setVolume(isMuted ? 0 : 1);
+        }
+      });
+
+      document.getElementById("qm-fs").addEventListener("click", () => {
+        enterFullscreen();
+        closeMenu();
+      });
+
+      document.getElementById("qm-reset").addEventListener("click", () => {
+        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+        if (gm && typeof gm.restart === "function") gm.restart();
+        closeMenu();
+        showToast("CONSOLE RESET");
+      });
+
+      document.getElementById("qm-eject").addEventListener("click", () => {
+        location.reload();
+      });
+
+      syncOptionsUI();
+      detectHostedRom();
+    })();
   </script>
 </body>
 </html>
