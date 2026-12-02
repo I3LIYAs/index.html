@@ -282,23 +282,17 @@
       z-index: 10;
     }
 
-    #game,
-    #game > div,
-    .ejs_parent,
-    .ejs_game {
-      width: 100% !important;
-      height: 100% !important;
-      max-width: 100% !important;
-      max-height: 100% !important;
-      background: #000 !important;
+    #game {
+      width: 100%;
+      height: 100%;
     }
 
     #game canvas {
-      image-rendering: pixelated !important;
-      image-rendering: crisp-edges !important;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
-    /* Hide EmulatorJS default touch controls & cluttered bars */
+    /* Hide ONLY EmulatorJS default touch controls & bottom menu bar */
     .ejs_virtualGamepad_parent,
     .ejs_menu_bar,
     .ejs_context_menu {
@@ -334,7 +328,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Tiny unobtrusive menu button (top-right) */
     #menu-toggle {
       position: fixed;
       top: max(10px, env(safe-area-inset-top, 10px));
@@ -358,7 +351,6 @@
       background: rgba(60, 60, 60, 0.65);
     }
 
-    /* Exact MD.emu Circular Carved D-Pad (Bottom-Left) */
     #md-dpad {
       position: fixed;
       left: max(22px, env(safe-area-inset-left, 22px));
@@ -395,7 +387,6 @@
       fill: rgba(210, 210, 210, 0.35);
     }
 
-    /* Exact MD.emu Right Buttons Cluster */
     #md-right-pad {
       position: fixed;
       right: max(18px, env(safe-area-inset-right, 18px));
@@ -468,7 +459,6 @@
       transform: scale(0.95);
     }
 
-    /* Compact portrait adjustments */
     @media (orientation: portrait) and (max-width: 500px) {
       #md-dpad {
         width: 126px;
@@ -580,7 +570,6 @@
         <span>GENESIS PLUS GX</span>
       </div>
 
-      <!-- 16-bit Pixel Cartridge SVG -->
       <svg class="cart-icon" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="2" y="1" width="30" height="24" fill="#1d2238" />
         <rect x="3" y="0" width="28" height="2" fill="#3a4570" />
@@ -644,15 +633,10 @@
 
     <div id="md-dpad" aria-label="D-Pad">
       <svg class="dpad-svg" viewBox="0 0 140 140">
-        <!-- Up -->
         <path id="arm-up" class="dpad-arm" d="M52 14 H88 V52 H52 Z" />
-        <!-- Down -->
         <path id="arm-down" class="dpad-arm" d="M52 88 H88 V126 H52 Z" />
-        <!-- Left -->
         <path id="arm-left" class="dpad-arm" d="M14 52 H52 V88 H14 Z" />
-        <!-- Right -->
         <path id="arm-right" class="dpad-arm" d="M88 52 H126 V88 H88 Z" />
-        <!-- Center Hub -->
         <rect x="52" y="52" width="36" height="36" fill="rgba(25,25,25,0.45)" />
         <circle cx="70" cy="70" r="10" fill="rgba(10,10,10,0.45)" stroke="rgba(160,160,160,0.22)" stroke-width="1.5" />
       </svg>
@@ -697,7 +681,6 @@
     (function () {
       "use strict";
 
-      /* ==================== DOM ELEMENTS ==================== */
       const launcher = document.getElementById("launcher");
       const stage = document.getElementById("stage");
       const crtLayer = document.getElementById("crt-layer");
@@ -726,7 +709,6 @@
       const qmMuteLbl = document.getElementById("qm-mute-lbl");
       const toastEl = document.getElementById("toast");
 
-      /* ==================== STATE ==================== */
       let selectedRomUrl = null;
       let selectedRomTitle = "Sega Genesis";
       let hostedRomUrl = null;
@@ -738,8 +720,6 @@
       let savedStateSlot = null;
       let toastTimer = null;
 
-      /* RetroPad index map for Genesis Plus GX (segaMD):
-         0=B, 1=A, 2=Mode, 3=Start, 4=Up, 5=Down, 6=Left, 7=Right, 8=C, 9=Y, 10=X, 11=Z */
       const BTN = {
         B: 0, A: 1, MODE: 2, START: 3,
         UP: 4, DOWN: 5, LEFT: 6, RIGHT: 7,
@@ -792,7 +772,6 @@
         syncOptionsUI();
       });
 
-      /* ==================== FULLSCREEN & ORIENTATION ==================== */
       async function enterFullscreen() {
         try {
           const el = document.documentElement;
@@ -806,7 +785,6 @@
         } catch (_) {}
       }
 
-      /* ==================== INPUT DISPATCHER ==================== */
       function setButton(btnIndex, isDown) {
         const prev = !!inputState.get(btnIndex);
         if (prev === isDown) return;
@@ -947,7 +925,6 @@
         });
       });
 
-      /* Prevent long-press context menu on controls */
       mdOverlay.addEventListener("contextmenu", (e) => e.preventDefault());
 
       /* ==================== ROM SELECTION & AUTO-DETECT ==================== */
@@ -1016,8 +993,8 @@
         hasBooted = true;
         enterFullscreen();
 
-        statusLine.textContent = "LOADING GENESIS PLUS GX CORE...";
-        statusLine.style.color = "#ffd400";
+        launcher.style.display = "none";
+        stage.style.display = "block";
 
         window.EJS_player = "#game";
         window.EJS_core = "segaMD";
@@ -1029,24 +1006,6 @@
         window.EJS_color = "#0095ff";
         window.EJS_backgroundColor = "#000000";
         window.EJS_AdUrl = "";
-        window.EJS_VirtualGamepadSettings = [];
-        window.EJS_defaultControls = {
-          0: {
-            0: { value: "x" },
-            1: { value: "z" },
-            2: { value: "shift" },
-            3: { value: "enter" },
-            4: { value: "up arrow" },
-            5: { value: "down arrow" },
-            6: { value: "left arrow" },
-            7: { value: "right arrow" },
-            8: { value: "c" },
-            9: { value: "s" },
-            10: { value: "a" },
-            11: { value: "d" }
-          }
-        };
-
         window.EJS_onGameStart = () => {
           activateOverlay();
         };
@@ -1054,10 +1013,6 @@
         const script = document.createElement("script");
         script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
         script.onload = () => {
-          launcher.style.display = "none";
-          stage.style.display = "block";
-
-          /* Safety fallback: activate overlay as soon as core starts running */
           const watchStart = setInterval(() => {
             if (overlayActive) {
               clearInterval(watchStart);
@@ -1072,6 +1027,8 @@
         };
         script.onerror = () => {
           hasBooted = false;
+          stage.style.display = "none";
+          launcher.style.display = "flex";
           statusLine.textContent = "CORE DOWNLOAD FAILED. CHECK VPN / CONNECTION.";
           statusLine.style.color = "#ff5566";
         };
