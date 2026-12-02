@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#07080f" />
   <title>MD.EMU WEB // 16-BIT GENESIS ENGINE</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -20,6 +21,10 @@
       --text-main: #eef2ff;
       --text-muted: #8b95c9;
       --pixel-font: "Press Start 2P", "Courier New", Courier, monospace;
+      --tg-top-offset: env(safe-area-inset-top, 0px);
+      --tg-bottom-offset: env(safe-area-inset-bottom, 0px);
+      --tg-left-offset: env(safe-area-inset-left, 0px);
+      --tg-right-offset: env(safe-area-inset-right, 0px);
     }
 
     * {
@@ -55,7 +60,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 14px;
+      padding: calc(var(--tg-top-offset) + 16px) 14px calc(var(--tg-bottom-offset) + 16px);
       z-index: 20;
     }
 
@@ -85,7 +90,7 @@
         0 0 0 4px #05060c,
         0 0 28px rgba(0, 149, 255, 0.28),
         inset 0 0 24px rgba(0, 0, 0, 0.65);
-      padding: 22px 18px 18px;
+      padding: 20px 18px 18px;
       text-align: center;
     }
 
@@ -292,7 +297,6 @@
       image-rendering: crisp-edges;
     }
 
-    /* Hide ONLY EmulatorJS default touch controls & bottom menu bar */
     .ejs_virtualGamepad_parent,
     .ejs_menu_bar,
     .ejs_context_menu {
@@ -302,7 +306,6 @@
       pointer-events: none !important;
     }
 
-    /* Optional CRT scanlines during gameplay */
     #crt-layer {
       position: fixed;
       inset: 0;
@@ -330,14 +333,14 @@
 
     #menu-toggle {
       position: fixed;
-      top: max(10px, env(safe-area-inset-top, 10px));
-      right: max(12px, env(safe-area-inset-right, 12px));
+      top: calc(var(--tg-top-offset) + 8px);
+      right: calc(var(--tg-right-offset) + 12px);
       width: 34px;
       height: 28px;
       border-radius: 6px;
-      background: rgba(15, 15, 15, 0.42);
-      border: 1.5px solid rgba(180, 180, 180, 0.3);
-      color: rgba(220, 220, 220, 0.72);
+      background: rgba(15, 15, 15, 0.48);
+      border: 1.5px solid rgba(180, 180, 180, 0.34);
+      color: rgba(230, 230, 230, 0.82);
       font-size: 16px;
       display: flex;
       align-items: center;
@@ -353,8 +356,8 @@
 
     #md-dpad {
       position: fixed;
-      left: max(22px, env(safe-area-inset-left, 22px));
-      bottom: max(24px, env(safe-area-inset-bottom, 24px));
+      left: calc(var(--tg-left-offset) + 20px);
+      bottom: calc(var(--tg-bottom-offset) + 22px);
       width: 142px;
       height: 142px;
       border-radius: 50%;
@@ -389,8 +392,8 @@
 
     #md-right-pad {
       position: fixed;
-      right: max(18px, env(safe-area-inset-right, 18px));
-      bottom: max(28px, env(safe-area-inset-bottom, 28px));
+      right: calc(var(--tg-right-offset) + 18px);
+      bottom: calc(var(--tg-bottom-offset) + 24px);
       display: flex;
       flex-direction: column;
       align-items: flex-end;
@@ -463,12 +466,12 @@
       #md-dpad {
         width: 126px;
         height: 126px;
-        left: 14px;
-        bottom: 24px;
+        left: calc(var(--tg-left-offset) + 14px);
+        bottom: calc(var(--tg-bottom-offset) + 22px);
       }
       #md-right-pad {
-        right: 12px;
-        bottom: 26px;
+        right: calc(var(--tg-right-offset) + 12px);
+        bottom: calc(var(--tg-bottom-offset) + 24px);
         gap: 10px;
       }
       .btn-row {
@@ -545,7 +548,7 @@
 
     #toast {
       position: fixed;
-      top: 14px;
+      top: calc(var(--tg-top-offset) + 12px);
       left: 50%;
       transform: translateX(-50%);
       background: rgba(10, 14, 28, 0.92);
@@ -562,7 +565,6 @@
 </head>
 <body>
 
-  <!-- ==================== PIXEL RETRO LAUNCHER ==================== -->
   <div id="launcher">
     <div class="console-shell">
       <div class="top-strip">
@@ -596,7 +598,7 @@
         <div id="loaded-rom-name" class="loaded-rom-name"></div>
 
         <label for="rom-input" class="px-btn px-btn-blue">INSERT ROM CARTRIDGE</label>
-        <input type="file" id="rom-input" accept=".md,.bin,.gen,.smd,.zip" hidden />
+        <input type="file" id="rom-input" hidden />
 
         <button id="start-game-btn" class="px-btn px-btn-red">▶ PRESS START (FULLSCREEN)</button>
       </div>
@@ -620,14 +622,12 @@
     </div>
   </div>
 
-  <!-- ==================== EMULATOR CANVAS ==================== -->
   <div id="stage">
     <div id="game"></div>
   </div>
 
   <div id="crt-layer"></div>
 
-  <!-- ==================== MD.EMU TOUCH OVERLAY ==================== -->
   <div id="md-overlay">
     <button id="menu-toggle" aria-label="Menu">≡</button>
 
@@ -659,7 +659,6 @@
     </div>
   </div>
 
-  <!-- ==================== QUICK MENU ==================== -->
   <div id="quick-menu">
     <div class="qm-card">
       <div class="qm-title">MD.EMU SYSTEM MENU</div>
@@ -681,6 +680,56 @@
     (function () {
       "use strict";
 
+      /* ==================== TELEGRAM MINI APP FULLSCREEN ==================== */
+      const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+      function applyTelegramInsets() {
+        if (!tg) return;
+        const root = document.documentElement.style;
+        const sa = tg.safeAreaInset || {};
+        const csa = tg.contentSafeAreaInset || {};
+        const topTotal = (sa.top || 0) + (csa.top || 0);
+        const bottomTotal = (sa.bottom || 0) + (csa.bottom || 0);
+        const leftTotal = (sa.left || 0) + (csa.left || 0);
+        const rightTotal = (sa.right || 0) + (csa.right || 0);
+
+        root.setProperty("--tg-top-offset", topTotal + "px");
+        root.setProperty("--tg-bottom-offset", bottomTotal + "px");
+        root.setProperty("--tg-left-offset", leftTotal + "px");
+        root.setProperty("--tg-right-offset", rightTotal + "px");
+      }
+
+      function requestTelegramFullscreen() {
+        if (!tg) return;
+        try {
+          tg.expand();
+          if (typeof tg.requestFullscreen === "function" && !tg.isFullscreen) {
+            tg.requestFullscreen();
+          }
+        } catch (_) {}
+      }
+
+      if (tg) {
+        tg.ready();
+        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#07080f");
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#07080f");
+        if (typeof tg.setBottomBarColor === "function") tg.setBottomBarColor("#000000");
+
+        applyTelegramInsets();
+        requestTelegramFullscreen();
+
+        if (typeof tg.onEvent === "function") {
+          tg.onEvent("fullscreenChanged", applyTelegramInsets);
+          tg.onEvent("fullscreenFailed", () => {
+            try { tg.expand(); } catch (_) {}
+          });
+          tg.onEvent("safeAreaChanged", applyTelegramInsets);
+          tg.onEvent("contentSafeAreaChanged", applyTelegramInsets);
+        }
+      }
+
+      /* ==================== DOM ELEMENTS ==================== */
       const launcher = document.getElementById("launcher");
       const stage = document.getElementById("stage");
       const crtLayer = document.getElementById("crt-layer");
@@ -773,6 +822,7 @@
       });
 
       async function enterFullscreen() {
+        requestTelegramFullscreen();
         try {
           const el = document.documentElement;
           if (!document.fullscreenElement) {
@@ -781,6 +831,9 @@
           }
           if (screen.orientation && screen.orientation.lock) {
             await screen.orientation.lock("landscape").catch(() => {});
+          }
+          if (tg && typeof tg.lockOrientation === "function" && window.innerWidth > window.innerHeight) {
+            tg.lockOrientation();
           }
         } catch (_) {}
       }
