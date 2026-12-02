@@ -13,10 +13,10 @@
   <!-- Telegram Mini App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Fonts: Inter + JetBrains Mono (paired with Apple SF Pro / SF Mono) -->
+  <!-- Fonts: Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,16 +37,20 @@
   <style>
     :root {
       --bg-void: #05080D;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
+      --surface-glass: rgba(12, 18, 28, 0.72);
+      --border-glass: rgba(255, 255, 255, 0.10);
+      --sakura: #FF2A85;
+      --cyan: #00F0FF;
+
+      /* Bulletproof Safe-Area Variables (Updated dynamically via JS for Telegram Fullscreen) */
+      --top-inset: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+      --bottom-inset: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+      --left-inset: calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+      --right-inset: calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
       --app-height: var(--tg-viewport-stable-height, 100dvh);
+
       --pad-scale: 1;
-      --pad-opacity: 0.72;
-      --cyan: #38BDF8;
-      --sakura: #FF2E93;
-      --electric: #3B82F6;
+      --pad-opacity: 0.80;
     }
 
     * {
@@ -69,265 +73,327 @@
       -webkit-user-select: none;
     }
 
-    /* Custom Scrollbars for Sheets */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
 
     /* =====================================================================
-       ROOT APP SHELL (RESPECTS TELEGRAM & OS SAFE AREAS)
+       ROOT SHELL (STRICTLY RESPECTS TELEGRAM FULLSCREEN SAFE-AREA INSETS)
        ===================================================================== */
     #appShell {
       width: 100%;
       height: var(--app-height);
-      padding-top: var(--safe-top);
-      padding-left: var(--safe-left);
-      padding-right: var(--safe-right);
+      padding-top: var(--top-inset);
+      padding-bottom: var(--bottom-inset);
+      padding-left: var(--left-inset);
+      padding-right: var(--right-inset);
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.08), transparent 55%),
-        radial-gradient(circle at 80% 82%, rgba(255, 46, 147, 0.05), transparent 50%),
+        radial-gradient(circle at 50% 22%, rgba(0, 240, 255, 0.07), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(255, 42, 133, 0.06), transparent 50%),
         #05080D;
       position: relative;
       overflow: hidden;
     }
 
-    /* Apple Frosted Glass */
+    /* Frosted Glass Surfaces */
     .glass-pill {
-      background: rgba(15, 23, 38, 0.68);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .glass-sheet {
-      background: rgba(9, 14, 24, 0.86);
-      backdrop-filter: blur(32px) saturate(180%);
-      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      background: rgba(9, 14, 24, 0.88);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
 
-    /* Zone 1: Clean 3-Element Top Header (Max 48px) */
-    #topHeader {
-      height: 48px;
-      min-height: 48px;
-      padding: 0 14px;
+    /* =====================================================================
+       TOP BAR (SINGLE SLEEK ROW, ZERO OVERLAP EVEN ON 340PX PHONES)
+       ===================================================================== */
+    #topBar {
+      width: 100%;
+      padding: 6px 10px 6px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      z-index: 20;
+      gap: 6px;
       flex-shrink: 0;
+      z-index: 30;
     }
 
-    @keyframes ledPulse {
-      0%, 100% { opacity: 1; box-shadow: 0 0 8px #38BDF8, 0 0 14px rgba(56, 189, 248, 0.6); }
-      50% { opacity: 0.45; box-shadow: 0 0 4px #38BDF8; }
-    }
-    .status-led {
-      width: 8px;
-      height: 8px;
+    .brand-pill {
+      height: 36px;
+      padding: 0 10px;
       border-radius: 9999px;
-      background: #38BDF8;
-      animation: ledPulse 2.4s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    @keyframes sakuraPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #FF2A85, 0 0 16px rgba(255, 42, 133, 0.65); }
+      50% { opacity: 0.45; box-shadow: 0 0 4px #FF2A85; }
+    }
+    .pink-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #FF2A85;
+      animation: sakuraPulse 2.2s ease-in-out infinite;
       flex-shrink: 0;
     }
-    .status-led.running {
-      background: #34D399;
-      box-shadow: 0 0 10px #34D399;
+    .pink-led.running {
+      background: #00F0FF;
+      box-shadow: 0 0 10px #00F0FF;
       animation: none;
     }
-    .status-led.loading {
-      background: #FBBF24;
-      box-shadow: 0 0 10px #FBBF24;
+
+    .brand-text {
+      font-size: clamp(10.5px, 3vw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #F8FAFC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Zone 2: 4:3 Display Stage */
-    #stageArea {
+    /* Single Frosted Action Pill (6 evenly spaced 32px icon buttons) */
+    .action-pill {
+      height: 36px;
+      padding: 2px 4px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .tb-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #CBD5E1;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease, opacity 0.2s ease;
+    }
+    @media (min-width: 380px) {
+      .tb-btn { width: 32px; height: 32px; }
+      .action-pill { gap: 4px; padding: 2px 5px; }
+    }
+    .tb-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+    .tb-btn:active:not(:disabled) { transform: scale(0.9); }
+    .tb-btn:disabled { opacity: 0.32; cursor: default; }
+
+    /* =====================================================================
+       CENTER 4:3 DISPLAY STAGE + INSERT CARTRIDGE CARD
+       ===================================================================== */
+    #stageWrap {
       width: 100%;
-      padding: 4px 12px 0 12px;
+      padding: 4px 10px 6px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
 
-    #displayBezel {
+    #displayFrame {
       position: relative;
       width: 100%;
       max-width: 720px;
       aspect-ratio: 4 / 3;
-      max-height: 42dvh;
-      border-radius: 18px;
-      background: linear-gradient(145deg, #172033 0%, #090D16 55%, #121A2B 100%);
-      padding: 2px;
+      max-height: 46dvh;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(12, 18, 28, 0.8), rgba(0, 240, 255, 0.16));
+      padding: 1.5px;
       box-shadow:
-        0 18px 44px -10px rgba(0, 0, 0, 0.85),
-        0 0 36px -12px rgba(56, 189, 248, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        0 20px 50px -12px rgba(0, 0, 0, 0.9),
+        0 0 38px -14px rgba(0, 240, 255, 0.24);
       overflow: hidden;
-      transition: all 0.25s ease;
     }
 
     #viewportInner {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 16px;
+      border-radius: 18.5px;
       overflow: hidden;
-      background: #020408;
+      background: #03050A;
     }
 
-    /* Aspect Modes */
-    #displayBezel.mode-integer { max-width: 640px; }
-    #displayBezel.mode-fill { aspect-ratio: auto; height: 42dvh; }
+    /* Insert Cartridge Frosted Card (Exact First Design) */
+    #insertCardOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: radial-gradient(circle at center, rgba(5, 8, 13, 0.25), rgba(5, 8, 13, 0.62));
+    }
 
-    /* Display Shaders (pointer-events: none) */
-    .shader-overlay {
+    .insert-card {
+      width: 100%;
+      max-width: 310px;
+      padding: 18px 16px;
+      border-radius: 22px;
+      background: rgba(10, 15, 25, 0.78);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Retro-striped vibrant sakura-pink pill button */
+    .btn-sakura-striped {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      background-color: #FF2A85;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.12) 0px,
+          rgba(255, 255, 255, 0.12) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(90deg, #FF2A85 0%, #FF4D9A 50%, #E11D74 100%);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 8px 24px rgba(255, 42, 133, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-sakura-striped:hover { filter: brightness(1.08); }
+    .btn-sakura-striped:active { transform: scale(0.97); }
+
+    .btn-vault-glass {
+      width: 100%;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-vault-glass:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-vault-glass:active { transform: scale(0.97); }
+
+    /* CRT Shaders (pointer-events: none) */
+    .shader-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 15;
+      z-index: 18;
     }
     .shader-clean { background: none; }
     .shader-pvm {
       background:
         repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 1px, transparent 1px, transparent 3px),
-        repeating-linear-gradient(90deg, rgba(255, 0, 0, 0.035) 0px, rgba(0, 255, 0, 0.035) 1px, rgba(0, 140, 255, 0.035) 2px, transparent 3px);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+        repeating-linear-gradient(90deg, rgba(255, 0, 0, 0.03) 0px, rgba(0, 255, 0, 0.03) 1px, rgba(0, 140, 255, 0.03) 2px, transparent 3px);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.52);
     }
     .shader-crt90s {
       background:
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0px, rgba(0, 0, 0, 0.4) 2px, rgba(255, 255, 255, 0.02) 2px, rgba(255, 255, 255, 0.02) 4px),
-        radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.42) 0px, rgba(0, 0, 0, 0.42) 2px, rgba(255, 255, 255, 0.02) 2px, rgba(255, 255, 255, 0.02) 4px),
+        radial-gradient(ellipse at center, transparent 56%, rgba(0, 0, 0, 0.68) 100%);
     }
     .shader-nomad {
       background:
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 4px),
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 4px);
-    }
-    .shader-monocyan {
-      background: rgba(56, 189, 248, 0.14);
-      mix-blend-mode: color;
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0px, rgba(0, 0, 0, 0.24) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.24) 0px, rgba(0, 0, 0, 0.24) 1px, transparent 1px, transparent 4px);
     }
 
-    /* Zone 3: Slim Tactile Console Function Bar (44px) */
-    #functionBarWrap {
-      height: 52px;
-      padding: 6px 12px 2px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      z-index: 15;
-    }
-
-    #functionBar {
-      height: 40px;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 9999px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .fn-btn {
-      height: 32px;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #E2E8F0;
-      transition: background 0.15s ease, color 0.15s ease, opacity 0.2s ease, transform 0.08s ease;
-    }
-    .fn-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
-    .fn-btn:active:not(:disabled) { transform: scale(0.94); }
-    .fn-btn:disabled { opacity: 0.34; cursor: default; }
-
-    /* Zone 4: Dedicated Ergonomic Glass Gamepad Deck */
+    /* =====================================================================
+       BOTTOM FROSTED-GLASS GAMEPAD DECK (PORTRAIT & LANDSCAPE)
+       ===================================================================== */
     #gamepadDeck {
       flex: 1;
       width: 100%;
       max-width: 560px;
       margin: 0 auto;
-      padding: 8px 16px max(18px, var(--safe-bottom)) 16px;
+      padding: 8px 16px 18px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       opacity: var(--pad-opacity);
-      transition: opacity 0.2s ease;
       position: relative;
       z-index: 25;
     }
 
-    /* Precision Circular Frosted-Glass D-Pad */
+    /* 8-Way Frosted-Glass D-Pad */
     .dpad-shell {
       position: relative;
-      width: calc(clamp(124px, 34vw, 152px) * var(--pad-scale));
-      height: calc(clamp(124px, 34vw, 152px) * var(--pad-scale));
+      width: calc(clamp(126px, 34vw, 152px) * var(--pad-scale));
+      height: calc(clamp(126px, 34vw, 152px) * var(--pad-scale));
       border-radius: 9999px;
-      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.52) 70%, rgba(5, 8, 13, 0.78));
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.10), rgba(12, 18, 28, 0.56) 70%, rgba(5, 8, 13, 0.82));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.16);
       touch-action: none;
       flex-shrink: 0;
     }
 
     .dpad-arm-v, .dpad-arm-h {
       position: absolute;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       border-radius: 8px;
       pointer-events: none;
     }
     .dpad-arm-v { width: 32%; height: 78%; left: 34%; top: 11%; }
     .dpad-arm-h { width: 78%; height: 32%; left: 11%; top: 34%; }
 
-    .dpad-arrow {
-      position: absolute;
-      width: 0; height: 0;
-      pointer-events: none;
-      opacity: 0.45;
-      transition: opacity 0.08s ease;
-    }
-    .dpad-arrow.up    { top: 14%; left: 50%; transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 6px solid #CBD5E1; }
-    .dpad-arrow.down  { bottom: 14%; left: 50%; transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #CBD5E1; }
-    .dpad-arrow.left  { left: 14%; top: 50%; transform: translateY(-50%); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 6px solid #CBD5E1; }
-    .dpad-arrow.right { right: 14%; top: 50%; transform: translateY(-50%); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid #CBD5E1; }
-    .dpad-arrow.lit { opacity: 1; filter: drop-shadow(0 0 6px #38BDF8); }
-
     .dpad-glow {
       position: absolute;
       width: 34px;
       height: 34px;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.9), rgba(59, 130, 246, 0));
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.85), rgba(0, 240, 255, 0));
       pointer-events: none;
       opacity: 0;
       transform: translate(-50%, -50%);
       transition: opacity 0.08s ease;
     }
 
-    /* Right Side: Start/Mode + Curved Face Buttons */
+    /* Right Side: Start/Mode + Staggered A/B/C (+ Optional X/Y/Z) */
     .face-cluster {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
       gap: 14px;
-      padding-right: 4px;
     }
 
     .pill-row {
@@ -338,25 +404,25 @@
     }
 
     .pad-pill {
-      padding: 7px 18px;
+      padding: 6px 18px;
       border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(12, 18, 28, 0.68);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      color: #E2E8F0;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #CBD5E1;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
       touch-action: none;
       transition: transform 0.06s ease, border-color 0.06s ease, color 0.06s ease;
     }
     .pad-pill.active {
       transform: scale(0.92);
-      border-color: #FF2E93;
-      color: #FF75C3;
-      box-shadow: 0 0 16px rgba(255, 46, 147, 0.55);
+      border-color: #FF2A85;
+      color: #FF7AC6;
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.55);
     }
 
     .arc-row {
@@ -366,17 +432,17 @@
     }
 
     .face-btn {
-      width: calc(clamp(52px, 14.5vw, 64px) * var(--pad-scale));
-      height: calc(clamp(52px, 14.5vw, 64px) * var(--pad-scale));
+      width: calc(clamp(50px, 14vw, 60px) * var(--pad-scale));
+      height: calc(clamp(50px, 14vw, 60px) * var(--pad-scale));
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.55) 70%, rgba(5, 8, 13, 0.8));
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12), rgba(12, 18, 28, 0.58) 70%, rgba(5, 8, 13, 0.85));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-      color: #F8FAFC;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+      color: #E2E8F0;
       font-weight: 700;
-      font-size: calc(16px * var(--pad-scale));
+      font-size: calc(15px * var(--pad-scale));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -385,21 +451,18 @@
     }
     .face-btn.active {
       transform: scale(0.9);
-      border-color: #38BDF8;
-      color: #38BDF8;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.6), inset 0 0 10px rgba(56, 189, 248, 0.25);
+      border-color: #00F0FF;
+      color: #00F0FF;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.6), inset 0 0 10px rgba(0, 240, 255, 0.25);
     }
 
-    /* 6-Button Fighting Layout Resizing (Zero Overlap Guaranteed) */
     #gamepadDeck.layout-6btn .face-cluster { gap: 10px; }
     #gamepadDeck.layout-6btn .face-btn {
-      width: calc(clamp(44px, 12vw, 54px) * var(--pad-scale));
-      height: calc(clamp(44px, 12vw, 54px) * var(--pad-scale));
+      width: calc(clamp(44px, 11.5vw, 52px) * var(--pad-scale));
+      height: calc(clamp(44px, 11.5vw, 52px) * var(--pad-scale));
       font-size: calc(13px * var(--pad-scale));
     }
-    #gamepadDeck.layout-6btn .arc-row { gap: 8px; }
 
-    /* Natural Sega Arc Stagger */
     .stagger-a { transform: translateY(10px); }
     .stagger-b { transform: translateY(2px); }
     .stagger-c { transform: translateY(-6px); }
@@ -408,53 +471,29 @@
     .stagger-c.active { transform: translateY(-6px) scale(0.9); }
 
     /* =====================================================================
-       CINEMA LANDSCAPE MODE (MOBILE LANDSCAPE)
+       LANDSCAPE MODE (MAXIMIZED 4:3 VIEWPORT + FLOATING SIDE CONTROLS)
        ===================================================================== */
-    #landscapePill {
-      display: none;
-    }
-
     @media (orientation: landscape) and (max-height: 540px) {
-      #appShell {
-        padding-top: 0;
-        background: #000000;
-      }
-      #topHeader, #functionBarWrap, #desktopFooterHint {
-        display: none !important;
-      }
-      #stageArea {
+      #stageWrap {
+        flex: 1;
         padding: 0;
-        height: 100dvh;
-        width: 100vw;
+        height: 100%;
       }
-      #displayBezel {
-        height: 100dvh;
-        max-height: 100dvh;
+      #displayFrame {
+        height: 100%;
+        max-height: 100%;
         width: auto;
-        max-width: 100vw;
+        max-width: 100%;
         border-radius: 0;
         padding: 0;
         box-shadow: none;
       }
       #viewportInner { border-radius: 0; }
-
-      #landscapePill {
-        display: flex;
-        position: fixed;
-        top: max(8px, var(--safe-top));
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 35;
-        opacity: 0.45;
-        transition: opacity 0.25s ease;
-      }
-      #landscapePill:hover, #landscapePill:active { opacity: 1; }
-
       #gamepadDeck {
         position: fixed;
         inset: 0;
         max-width: none;
-        padding: 0 max(16px, var(--safe-right)) max(14px, var(--safe-bottom)) max(16px, var(--safe-left));
+        padding: 0 max(16px, var(--right-inset)) max(14px, var(--bottom-inset)) max(16px, var(--left-inset));
         align-items: flex-end;
         pointer-events: none;
       }
@@ -462,24 +501,13 @@
     }
 
     /* =====================================================================
-       DESKTOP & TABLET MODE (FINE POINTER >= 900px)
+       DESKTOP MODE (AUTO-HIDE TOUCH CONTROLS, SHOW KEYBOARD/GAMEPAD FOOTER)
        ===================================================================== */
-    #desktopFooterHint {
-      display: none;
-    }
-
+    #desktopFooter { display: none; }
     @media (min-width: 900px) and (pointer: fine) {
-      #stageArea {
-        flex: 1;
-        padding: 10px 24px;
-      }
-      #displayBezel {
-        max-height: 70dvh;
-        max-width: 920px;
-      }
-      #gamepadDeck {
-        display: none;
-      }
+      #stageWrap { flex: 1; padding: 10px 24px; }
+      #displayFrame { max-height: 74dvh; max-width: 940px; }
+      #gamepadDeck { display: none; }
       #gamepadDeck.force-show {
         display: flex;
         position: fixed;
@@ -490,11 +518,11 @@
         pointer-events: none;
       }
       #gamepadDeck.force-show > * { pointer-events: auto; }
-      #desktopFooterHint {
+      #desktopFooter {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+        gap: 16px;
         padding: 6px 16px 14px 16px;
         font-size: 11px;
         color: #64748B;
@@ -502,13 +530,13 @@
     }
 
     /* =====================================================================
-       APPLE BOTTOM SHEETS (MOBILE) / CENTERED FROSTED MODALS (DESKTOP)
+       APPLE BOTTOM SHEETS (MOBILE) / FROSTED MODALS (DESKTOP)
        ===================================================================== */
-    .modal-backdrop {
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(2, 4, 8, 0.68);
+      z-index: 60;
+      background: rgba(2, 4, 8, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
@@ -516,54 +544,47 @@
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
     }
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
-    .modal-card {
+    .sheet-card {
       width: 100%;
       max-width: 520px;
       max-height: 82dvh;
       border-radius: 26px 26px 0 0;
-      padding-bottom: max(16px, var(--safe-bottom));
+      padding-bottom: max(16px, var(--bottom-inset));
       display: flex;
       flex-direction: column;
       overflow: hidden;
       transform: translateY(100%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .modal-backdrop.open .modal-card {
-      transform: translateY(0);
-    }
+    .sheet-backdrop.open .sheet-card { transform: translateY(0); }
 
     @media (min-width: 768px) {
-      .modal-backdrop { align-items: center; padding: 24px; }
-      .modal-card {
+      .sheet-backdrop { align-items: center; padding: 24px; }
+      .sheet-card {
         border-radius: 26px;
         max-height: 80dvh;
         transform: scale(0.95) translateY(10px);
       }
-      .modal-backdrop.open .modal-card {
-        transform: scale(1) translateY(0);
-      }
+      .sheet-backdrop.open .sheet-card { transform: scale(1) translateY(0); }
     }
   </style>
 </head>
 <body>
 
-  <!-- Hidden Cartridge File Picker -->
+  <!-- Hidden ROM File Input -->
   <input id="romInput" type="file" accept=".md,.bin,.gen,.smd,.68k,.zip" class="hidden" />
 
   <!-- Global Drag & Drop Overlay -->
   <div id="dragOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#05080D]/85 backdrop-blur-xl p-6 pointer-events-none">
-    <div class="glass-sheet rounded-3xl p-8 max-w-sm w-full text-center border-2 border-dashed border-sky-400/70">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400">
+    <div class="glass-sheet rounded-3xl p-8 max-w-sm w-full text-center border-2 border-dashed border-[#00F0FF]/70">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#00F0FF]/15 border border-[#00F0FF]/40 flex items-center justify-center text-[#00F0FF]">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
       </div>
-      <h2 class="text-base font-semibold text-white mb-1">Load Sega Genesis Cartridge</h2>
+      <h2 class="text-base font-semibold text-white mb-1">Drop Sega Genesis Cartridge</h2>
       <p class="text-xs font-mono text-slate-400">.md · .bin · .gen · .smd · .68k · .zip</p>
     </div>
   </div>
@@ -573,133 +594,131 @@
        ===================================================================== -->
   <div id="appShell">
 
-    <!-- ZONE 1: CLEAN 3-ELEMENT TOP HEADER (MAX 48px) -->
-    <header id="topHeader">
-      <!-- Element 1: Minimal Brand / Active ROM Title -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="statusLed" class="status-led"></span>
-        <span id="brandTitle" class="text-[13px] font-semibold tracking-tight text-white truncate">GENESIS // ONE</span>
+    <!-- TOP BAR (DIRECTLY BELOW --top-inset, ZERO OVERLAP) -->
+    <header id="topBar">
+      <!-- Left: Glowing Pink LED + GENESIS // ONE -->
+      <div class="brand-pill glass-pill">
+        <span id="pinkLed" class="pink-led"></span>
+        <span id="brandTitle" class="brand-text">GENESIS // ONE</span>
       </div>
 
-      <!-- Elements 2 & 3: ONLY Vault + Settings Pills -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnOpenVault" class="glass-pill h-8 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold text-slate-100 hover:bg-white/15 active:scale-95 transition">
-          <span>Vault</span>
-          <span id="vaultCountBadge" class="px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono text-[10px] leading-none">0</span>
+      <!-- Right: Single Frosted Pill with 6 Evenly Spaced 32px Icon Buttons -->
+      <div class="action-pill glass-pill">
+        <!-- Pause / Play -->
+        <button id="btnPause" class="tb-btn" title="Pause / Resume" aria-label="Pause" disabled>
+          <svg id="icoPause" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/></svg>
+          <svg id="icoPlay" class="w-4 h-4 hidden text-[#00F0FF]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
         </button>
-        <button id="btnOpenSettings" class="glass-pill h-8 w-8 rounded-full flex items-center justify-center text-slate-200 hover:bg-white/15 active:scale-95 transition" title="Settings" aria-label="Settings">
+
+        <!-- Save States -->
+        <button id="btnStates" class="tb-btn" title="Save States" aria-label="Save States" disabled>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+        </button>
+
+        <!-- Reset -->
+        <button id="btnReset" class="tb-btn" title="Hard Reset" aria-label="Reset" disabled>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+        </button>
+
+        <!-- Speed 1x / 2x / 3x -->
+        <button id="btnSpeed" class="tb-btn font-mono text-[10.5px] font-bold" title="Fast Forward" aria-label="Speed" disabled>1x</button>
+
+        <!-- Kernel Inspector </> -->
+        <button id="btnKernel" class="tb-btn text-[#00F0FF]" title="68000 Kernel Inspector" aria-label="Kernel Inspector">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/></svg>
+        </button>
+
+        <!-- Settings -->
+        <button id="btnSettings" class="tb-btn" title="Settings" aria-label="Settings">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- LANDSCAPE FLOATING MICRO-PILL (ONLY VISIBLE IN MOBILE LANDSCAPE) -->
-    <div id="landscapePill" class="glass-pill rounded-full px-2 py-1 items-center gap-1.5 text-[11px] font-semibold text-slate-200">
-      <button id="btnLandPause" class="px-2 py-0.5 rounded-full hover:bg-white/10">⏸</button>
-      <span class="text-white/20">·</span>
-      <button id="btnLandStates" class="px-2 py-0.5 rounded-full hover:bg-white/10">States</button>
-      <span class="text-white/20">·</span>
-      <button id="btnLandSpeed" class="px-2 py-0.5 rounded-full hover:bg-white/10 font-mono">1×</button>
-      <span class="text-white/20">·</span>
-      <button id="btnLandMenu" class="px-2 py-0.5 rounded-full hover:bg-white/10">Menu</button>
-    </div>
-
-    <!-- ZONE 2: 4:3 DISPLAY STAGE -->
-    <section id="stageArea">
-      <div id="displayBezel">
+    <!-- CENTER 4:3 DISPLAY STAGE -->
+    <section id="stageWrap">
+      <div id="displayFrame">
         <div id="viewportInner">
-          <!-- Unobstructed Japanese Synthwave Standby Canvas -->
-          <canvas id="standbyCanvas" width="640" height="480" class="w-full h-full block cursor-pointer"></canvas>
+          <!-- Japanese Synthwave Standby Canvas -->
+          <canvas id="standbyCanvas" width="640" height="480" class="w-full h-full block"></canvas>
 
-          <!-- Isolated Genesis Plus GX WebAssembly Runtime Mount -->
+          <!-- Isolated Genesis Plus GX WebAssembly Mount -->
           <div id="coreMount" class="absolute inset-0 hidden bg-black z-10"></div>
 
-          <!-- Japanese VHS OSD Overlay -->
+          <!-- Japanese VHS OSD -->
           <div class="absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3 pointer-events-none font-mono text-[10px] tracking-wider">
             <div class="flex flex-col leading-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
               <span class="text-emerald-400 font-semibold">ビデオ 1</span>
-              <span id="osdStateText" class="text-slate-100/90 font-semibold">STANDBY ◼</span>
+              <span id="osdState" class="text-slate-100/90 font-semibold">STANDBY ◼</span>
             </div>
-            <div class="flex items-start gap-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
-              <div class="text-right leading-tight">
-                <div class="text-slate-100/90 font-semibold">STEREO</div>
-                <div id="osdTimecode" class="text-sky-300/90 text-[9px]">00:00:00</div>
+            <div class="text-right leading-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+              <div class="text-slate-100/90 font-semibold">STEREO</div>
+              <div id="osdTime" class="text-[#00F0FF]/90 text-[9px]">00:00:00</div>
+            </div>
+          </div>
+
+          <!-- Centered Frosted-Glass "Insert Cartridge" Card (Exact First Design) -->
+          <div id="insertCardOverlay">
+            <div class="insert-card">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00F0FF]/10 border border-[#00F0FF]/25 font-mono text-[9.5px] font-semibold tracking-wider text-[#00F0FF]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00F0FF]"></span>
+                <span>MC68000 • GENESIS PLUS GX</span>
               </div>
-              <div class="hidden sm:flex items-center px-1 py-1.5 border border-pink-400/50 rounded bg-black/35 text-[8px] leading-none text-pink-300/90" style="writing-mode: vertical-rl;">
-                ザ・グレート・シンセウェーブ
+
+              <div>
+                <h1 class="text-lg font-bold tracking-tight text-white">Insert Cartridge</h1>
+                <p class="mt-1 text-[11px] leading-relaxed text-slate-400">
+                  Drop <span class="font-mono text-slate-300">.md, .bin, .gen, .smd</span>, or <span class="font-mono text-slate-300">.zip</span>.<br/>
+                  Pure emulator shell. Zero bundled games.
+                </p>
+              </div>
+
+              <div class="w-full flex flex-col gap-2 pt-1">
+                <button id="btnSelectRom" class="btn-sakura-striped">Select ROM File</button>
+                <button id="btnOpenVault" class="btn-vault-glass">
+                  <span>Vault</span>
+                  <span id="vaultBadge" class="px-1.5 py-0.5 rounded-full bg-[#00F0FF]/20 text-[#00F0FF] font-mono text-[10px] leading-none">0</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Compact Floating Standby Action Dock (Bottom Edge — Unobstructed Artwork!) -->
-          <div id="standbyDock" class="absolute inset-x-0 bottom-0 z-20 p-3 flex flex-col items-center gap-1.5 bg-gradient-to-t from-[#05080D]/90 via-[#05080D]/45 to-transparent">
-            <button id="btnLoadCartridge" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#FF2E93] to-[#3B82F6] hover:brightness-110 active:scale-95 text-white text-xs font-semibold shadow-[0_6px_22px_rgba(255,46,147,0.4)] transition">
-              Load Cartridge
-            </button>
-            <p class="text-[10px] font-mono text-slate-300/80 tracking-tight">.md · .bin · .gen · .smd · .zip — Pure Emulator Shell</p>
-          </div>
-
-          <!-- Clean Loading Progress Overlay -->
+          <!-- Core Loading Overlay -->
           <div id="coreLoader" class="absolute inset-0 z-30 hidden flex-col items-center justify-center bg-[#05080D]/92 backdrop-blur-xl p-5 text-center">
             <div class="w-40 h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
-              <div id="loaderBar" class="h-full w-1/3 bg-gradient-to-r from-sky-400 to-pink-500 rounded-full transition-all duration-300"></div>
+              <div id="loaderBar" class="h-full w-1/3 bg-gradient-to-r from-[#00F0FF] to-[#FF2A85] rounded-full transition-all duration-300"></div>
             </div>
             <h3 id="loaderTitle" class="text-xs font-semibold text-white mb-1">Mounting Cartridge</h3>
-            <p id="loaderSub" class="text-[11px] text-slate-400 max-w-xs mb-3">Loading Genesis Plus GX WebAssembly...</p>
+            <p id="loaderSub" class="text-[11px] text-slate-400 max-w-xs mb-3">Initializing Genesis Plus GX WebAssembly...</p>
             <div id="loaderErrActions" class="hidden items-center gap-2">
-              <button id="btnRetryMirror" class="px-3.5 py-1.5 rounded-full bg-sky-500 text-slate-950 text-[11px] font-semibold">Switch Mirror</button>
+              <button id="btnRetryMirror" class="px-3.5 py-1.5 rounded-full bg-[#00F0FF] text-slate-950 text-[11px] font-semibold">Switch Mirror</button>
               <button id="btnCancelLoad" class="px-3.5 py-1.5 rounded-full bg-white/10 text-white text-[11px] font-semibold">Eject</button>
             </div>
           </div>
 
-          <!-- Display Shader Overlay -->
-          <div id="shaderOverlay" class="shader-overlay shader-pvm"></div>
+          <!-- CRT Shader Overlay -->
+          <div id="shaderLayer" class="shader-layer shader-pvm"></div>
         </div>
       </div>
     </section>
 
-    <!-- ZONE 3: SLIM TACTILE CONSOLE FUNCTION BAR (44px) -->
-    <div id="functionBarWrap">
-      <div id="functionBar" class="glass-pill">
-        <button id="btnFnPause" class="fn-btn" disabled>
-          <span id="fnPauseLabel">Pause</span>
-        </button>
-        <button id="btnFnStates" class="fn-btn" disabled>
-          <span>States</span>
-        </button>
-        <button id="btnFnReset" class="fn-btn" disabled>
-          <span>Reset</span>
-        </button>
-        <button id="btnFnSpeed" class="fn-btn font-mono" disabled>
-          <span>1×</span>
-        </button>
-        <button id="btnFnKernel" class="fn-btn text-sky-300">
-          <span>Kernel</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- ZONE 4: DEDICATED ERGONOMIC GLASS GAMEPAD DECK -->
+    <!-- BOTTOM FROSTED-GLASS GAMEPAD DECK -->
     <section id="gamepadDeck">
-      <!-- Left: Precision Circular Frosted-Glass D-Pad -->
+      <!-- Left: 8-Way Multi-Touch Frosted-Glass D-Pad -->
       <div id="dpadShell" class="dpad-shell" aria-label="D-Pad">
         <div class="dpad-arm-v"></div>
         <div class="dpad-arm-h"></div>
-        <div id="arrUp" class="dpad-arrow up"></div>
-        <div id="arrDown" class="dpad-arrow down"></div>
-        <div id="arrLeft" class="dpad-arrow left"></div>
-        <div id="arrRight" class="dpad-arrow right"></div>
         <div id="dpadGlow" class="dpad-glow"></div>
       </div>
 
-      <!-- Right: START/MODE + Ergonomically Curved A / B / C (+ Optional X / Y / Z) -->
+      <!-- Right: Start Pill + Staggered A / B / C (+ Optional X / Y / Z) -->
       <div class="face-cluster">
         <div class="pill-row">
-          <button id="btnPadMode" class="pad-pill hidden" data-pad="mode">MODE</button>
-          <button class="pad-pill" data-pad="start">START</button>
+          <button id="btnPadMode" class="pad-pill hidden" data-pad="mode">Mode</button>
+          <button class="pad-pill" data-pad="start">Start</button>
         </div>
 
-        <div id="xyzArcRow" class="arc-row hidden">
+        <div id="xyzRow" class="arc-row hidden">
           <button class="face-btn stagger-a" data-pad="x">X</button>
           <button class="face-btn stagger-b" data-pad="y">Y</button>
           <button class="face-btn stagger-c" data-pad="z">Z</button>
@@ -713,8 +732,8 @@
       </div>
     </section>
 
-    <!-- DESKTOP KEYBOARD & GAMEPAD STATUS FOOTER -->
-    <footer id="desktopFooterHint">
+    <!-- DESKTOP KEYBOARD & GAMEPAD FOOTER -->
+    <footer id="desktopFooter">
       <span class="font-mono">Arrows: D-Pad · Z/X/C: A/B/C · Enter: Start</span>
       <span class="text-white/15">|</span>
       <span id="desktopGpStatus" class="font-mono text-slate-400">Gamepad: Standby</span>
@@ -722,21 +741,21 @@
   </div>
 
   <!-- =====================================================================
-       SHEET 1: PRIVATE CARTRIDGE VAULT
+       SHEET 1: PRIVATE CARTRIDGE VAULT (INDEXEDDB)
        ===================================================================== -->
-  <div id="sheetVault" class="modal-backdrop">
-    <div class="modal-card glass-sheet">
+  <div id="sheetVault" class="sheet-backdrop">
+    <div class="sheet-card glass-sheet">
       <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
         <div>
           <h2 class="text-sm font-semibold text-white">Cartridge Vault</h2>
-          <p class="text-[11px] text-slate-400">Local IndexedDB Storage · Zero Bundled Games</p>
+          <p class="text-[11px] text-slate-400">Private IndexedDB Storage · Zero Bundled Games</p>
         </div>
-        <button data-close-sheet class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
+        <button data-close class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
       </div>
       <div class="p-4 space-y-3 overflow-y-auto flex-1">
         <div class="flex gap-2">
-          <button id="btnVaultAdd" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-[#FF2E93] to-[#3B82F6] text-white text-xs font-semibold shadow-lg active:scale-95 transition">+ Import ROM</button>
-          <button id="btnVaultEject" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 disabled:opacity-35 transition" disabled>Eject</button>
+          <button id="btnVaultAdd" class="flex-1 btn-sakura-striped">+ Import ROM</button>
+          <button id="btnVaultEject" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 disabled:opacity-35 transition" disabled>Eject</button>
         </div>
         <div id="vaultList" class="space-y-2"></div>
       </div>
@@ -744,18 +763,18 @@
   </div>
 
   <!-- =====================================================================
-       SHEET 2: SAVE STATE VAULT (4 SLOTS + PNG THUMBNAILS)
+       SHEET 2: 4-SLOT PERSISTENT SAVE STATES (INDEXEDDB)
        ===================================================================== -->
-  <div id="sheetStates" class="modal-backdrop">
-    <div class="modal-card glass-sheet">
+  <div id="sheetStates" class="sheet-backdrop">
+    <div class="sheet-card glass-sheet">
       <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
         <div>
           <h2 class="text-sm font-semibold text-white">Save States</h2>
-          <p id="statesRomTitle" class="text-[11px] text-slate-400">No cartridge active</p>
+          <p id="statesTitle" class="text-[11px] text-slate-400">No cartridge active</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btnScreenshot" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-sky-300">Screenshot</button>
-          <button data-close-sheet class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
+          <button id="btnScreenshot" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-[#00F0FF]">Screenshot</button>
+          <button data-close class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
         </div>
       </div>
       <div class="p-4 overflow-y-auto flex-1">
@@ -765,159 +784,167 @@
   </div>
 
   <!-- =====================================================================
-       SHEET 3: SETTINGS (DISPLAY, AUDIO, CONTROLLER, KEYBOARD)
+       SHEET 3: CYBERPUNK 68000 KERNEL INSPECTOR
        ===================================================================== -->
-  <div id="sheetSettings" class="modal-backdrop">
-    <div class="modal-card glass-sheet">
-      <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
+  <div id="sheetKernel" class="sheet-backdrop">
+    <div class="sheet-card glass-sheet border-[#00F0FF]/25">
+      <div class="px-5 pt-4 pb-3 border-b border-[#00F0FF]/20 flex items-center justify-between bg-[#061220]/70">
         <div>
-          <h2 class="text-sm font-semibold text-white">Settings</h2>
-          <p class="text-[11px] text-slate-400">Display Shaders · Audio · Controller Studio</p>
+          <h2 class="text-sm font-semibold font-mono text-[#00F0FF]">KERNEL // MC68000 INSPECTOR</h2>
+          <p class="text-[11px] font-mono text-slate-400">Vectors · Header · Hex · Telemetry · Cheats</p>
         </div>
-        <button data-close-sheet class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
+        <button data-close class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
       </div>
-      <div class="p-4 space-y-5 overflow-y-auto flex-1">
-        <!-- Display Shaders -->
-        <div class="space-y-2">
-          <div class="text-xs font-semibold text-white">Display Shader</div>
-          <div class="grid grid-cols-2 gap-2" id="shaderOptions">
-            <button data-shader="shader-clean" class="set-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left">Clean RGB</button>
-            <button data-shader="shader-pvm" class="set-opt py-2 px-3 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs text-left">Sony PVM Aperture</button>
-            <button data-shader="shader-crt90s" class="set-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left">90s CRT Scanlines</button>
-            <button data-shader="shader-nomad" class="set-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left">Nomad LCD</button>
-            <button data-shader="shader-monocyan" class="set-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left col-span-2">Mono Cyan</button>
+      <div class="p-4 space-y-3.5 overflow-y-auto flex-1 font-mono">
+        <!-- Live Telemetry -->
+        <div class="grid grid-cols-3 gap-2 text-[10px]">
+          <div class="p-2.5 rounded-xl bg-[#040D18] border border-[#00F0FF]/20">
+            <div class="text-slate-500">FRAME RATE</div>
+            <div id="telFps" class="text-emerald-400 font-bold text-xs">60.0 FPS</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#040D18] border border-[#00F0FF]/20">
+            <div class="text-slate-500">CPU CLOCK</div>
+            <div class="text-[#00F0FF] font-bold text-xs">7.67 MHz</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#040D18] border border-[#00F0FF]/20">
+            <div class="text-slate-500">AUDIO</div>
+            <div id="telVol" class="text-[#FF2A85] font-bold text-xs">YM2612 100%</div>
           </div>
         </div>
 
-        <!-- Aspect Ratio -->
-        <div class="space-y-2">
-          <div class="text-xs font-semibold text-white">Aspect Ratio</div>
-          <div class="grid grid-cols-3 gap-2" id="aspectOptions">
-            <button data-aspect="mode-4-3" class="asp-opt py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-medium">4:3 Authentic</button>
-            <button data-aspect="mode-integer" class="asp-opt py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium">Integer Crisp</button>
-            <button data-aspect="mode-fill" class="asp-opt py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium">Fill</button>
+        <!-- 68000 Vector Table -->
+        <div class="p-3 rounded-2xl bg-[#040D18] border border-[#00F0FF]/20 space-y-1.5 text-[10px]">
+          <div class="text-[#00F0FF] font-semibold">68000 VECTOR TABLE (0x0000–0x00FF)</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div><span class="text-slate-500">SSP:</span> <span id="vSsp" class="text-sky-200">—</span></div>
+            <div><span class="text-slate-500">INIT PC:</span> <span id="vPc" class="text-sky-200">—</span></div>
+            <div><span class="text-slate-500">HBLANK:</span> <span id="vHbl" class="text-emerald-300">—</span></div>
+            <div><span class="text-slate-500">VBLANK:</span> <span id="vVbl" class="text-pink-300">—</span></div>
           </div>
         </div>
 
-        <!-- Audio -->
-        <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-300">Master Volume</span>
-            <span id="valVol" class="font-mono text-sky-300">100%</span>
+        <!-- Sega Genesis Header -->
+        <div class="p-3 rounded-2xl bg-[#040D18] border border-[#00F0FF]/20 space-y-1 text-[10px]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[#00F0FF] font-semibold">HEADER (0x0100–0x01FF)</span>
+            <span id="kChecksum" class="px-2 py-0.5 rounded-full text-[9px] bg-white/10 text-slate-400">NO ROM</span>
           </div>
-          <input id="rngVol" type="range" min="0" max="100" value="100" class="w-full accent-pink-500" />
+          <div class="grid grid-cols-3 gap-y-1">
+            <span class="text-slate-500">CONSOLE</span><span id="kConsole" class="col-span-2 text-slate-200 truncate">—</span>
+            <span class="text-slate-500">TITLE</span><span id="kTitle" class="col-span-2 text-[#00F0FF] truncate">—</span>
+            <span class="text-slate-500">SERIAL</span><span id="kSerial" class="col-span-2 text-slate-200 truncate">—</span>
+            <span class="text-slate-500">REGION</span><span id="kRegion" class="col-span-2 text-emerald-300 truncate">—</span>
+            <span class="text-slate-500">SIZE</span><span id="kSize" class="col-span-2 text-pink-300 truncate">—</span>
+          </div>
         </div>
 
-        <!-- Controller Customization -->
-        <div class="space-y-3 p-3.5 rounded-2xl bg-black/35 border border-white/5">
+        <!-- Interactive Hex/ASCII Viewer -->
+        <div class="p-3 rounded-2xl bg-[#030911] border border-[#00F0FF]/20 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-[#00F0FF] font-semibold">HEX / ASCII VIEWER</span>
+            <div class="flex items-center gap-1">
+              <input id="hexOffset" type="text" value="0x0000" class="w-20 px-2 py-0.5 rounded bg-black/70 border border-[#00F0FF]/30 text-[10px] text-sky-200 focus:outline-none" />
+              <button id="btnHexJump" class="px-2 py-0.5 rounded bg-[#00F0FF]/20 hover:bg-[#00F0FF]/30 text-[#00F0FF] text-[10px]">Jump</button>
+            </div>
+          </div>
+          <pre id="hexDump" class="text-[9px] leading-4 text-sky-200/80 max-h-36 overflow-auto select-all">Load a Sega Genesis cartridge to inspect binary memory.</pre>
+        </div>
+
+        <!-- Game Genie / PAR Cheat Manager -->
+        <div class="p-3 rounded-2xl bg-[#040D18] border border-[#00F0FF]/20 space-y-2 font-sans">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Gamepad Layout</span>
-            <span id="settingsGpBadge" class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-white/10 text-slate-400">NO GAMEPAD</span>
+            <span class="text-xs font-semibold text-white">Cheat Code Manager</span>
+            <span class="font-mono text-[9px] text-slate-400">Game Genie / PAR</span>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnLayout3" class="py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-semibold">3-Button Classic</button>
-            <button id="btnLayout6" class="py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold">6-Button Arcade</button>
+          <div class="flex gap-2">
+            <input id="cheatInput" type="text" placeholder="XXXX-XXXX or XXXXXX:YYYY" class="flex-1 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 font-mono text-xs text-sky-200 focus:outline-none focus:border-[#00F0FF]" />
+            <button id="btnApplyCheat" class="px-3.5 py-1.5 rounded-xl bg-[#00F0FF] text-slate-950 text-xs font-semibold">Apply</button>
           </div>
-
-          <div class="flex items-center justify-between text-xs pt-1">
-            <span class="text-slate-300">Button Scale</span>
-            <span id="valScale" class="font-mono text-sky-300">100%</span>
-          </div>
-          <input id="rngScale" type="range" min="80" max="120" value="100" class="w-full accent-sky-400" />
-
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-300">Opacity</span>
-            <span id="valOpacity" class="font-mono text-sky-300">72%</span>
-          </div>
-          <input id="rngOpacity" type="range" min="30" max="100" value="72" class="w-full accent-sky-400" />
-
-          <label class="flex items-center justify-between text-xs pt-1 cursor-pointer">
-            <span class="text-slate-300">Haptic Feedback</span>
-            <input id="chkHaptic" type="checkbox" checked class="w-4 h-4 accent-pink-500 rounded" />
-          </label>
-          <label class="flex items-center justify-between text-xs cursor-pointer">
-            <span class="text-slate-300">Show Touch Controls on Desktop</span>
-            <input id="chkForceTouch" type="checkbox" class="w-4 h-4 accent-sky-400 rounded" />
-          </label>
-        </div>
-
-        <!-- Keyboard Remapper -->
-        <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Keyboard Remapper</span>
-            <button id="btnResetKeys" class="text-[11px] text-sky-400 hover:underline">Defaults</button>
-          </div>
-          <div id="keyMapGrid" class="grid grid-cols-2 gap-1.5 font-mono text-[10px]"></div>
+          <div id="cheatList" class="space-y-1"></div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       SHEET 4: CYBERPUNK KERNEL INSPECTOR (68000 VECTORS, HEADER, HEX, CHEATS)
+       SHEET 4: SETTINGS (SHADERS, FULLSCREEN, 3/6-BTN, OPACITY, SCALE, KEYS)
        ===================================================================== -->
-  <div id="sheetKernel" class="modal-backdrop">
-    <div class="modal-card glass-sheet border-sky-400/25">
-      <div class="px-5 pt-4 pb-3 border-b border-sky-400/20 flex items-center justify-between bg-[#061220]/70">
+  <div id="sheetSettings" class="sheet-backdrop">
+    <div class="sheet-card glass-sheet">
+      <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
         <div>
-          <h2 class="text-sm font-semibold font-mono text-sky-300">KERNEL // MC68000 INSPECTOR</h2>
-          <p class="text-[11px] font-mono text-slate-400">Vector Table · Header · Hex · Cheats</p>
+          <h2 class="text-sm font-semibold text-white">Settings</h2>
+          <p class="text-[11px] text-slate-400">Display · Audio · Controller · Fullscreen</p>
         </div>
-        <button data-close-sheet class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
+        <button data-close class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">✕</button>
       </div>
-      <div class="p-4 space-y-4 overflow-y-auto flex-1 font-mono">
-        <!-- 68000 Vector Table -->
-        <div class="p-3 rounded-2xl bg-[#040D18] border border-sky-400/20 space-y-1.5 text-[10px]">
-          <div class="text-sky-400 font-semibold mb-1">68000 VECTOR TABLE (0x0000–0x00FF)</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <div><span class="text-slate-500">SSP:</span> <span id="vSsp" class="text-sky-200">—</span></div>
-            <div><span class="text-slate-500">INIT PC:</span> <span id="vPc" class="text-sky-200">—</span></div>
-            <div><span class="text-slate-500">BUS ERR:</span> <span id="vBus" class="text-slate-300">—</span></div>
-            <div><span class="text-slate-500">HBLANK:</span> <span id="vHbl" class="text-emerald-300">—</span></div>
-            <div><span class="text-slate-500">VBLANK:</span> <span id="vVbl" class="text-pink-300">—</span></div>
+      <div class="p-4 space-y-4 overflow-y-auto flex-1">
+        <!-- Manual Fullscreen Toggle -->
+        <button id="btnToggleFullscreen" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-between text-xs font-semibold text-white transition">
+          <span>Fullscreen Mode</span>
+          <span id="fsBadge" class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-[#00F0FF]/20 text-[#00F0FF]">ACTIVE</span>
+        </button>
+
+        <!-- CRT Shaders -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-white">CRT Display Shader</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-shader="shader-clean" class="sh-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left text-slate-300">Clean RGB</button>
+            <button data-shader="shader-pvm" class="sh-opt py-2 px-3 rounded-xl bg-[#00F0FF]/15 border border-[#00F0FF]/60 text-xs text-left text-[#00F0FF]">Sony PVM Trinitron</button>
+            <button data-shader="shader-crt90s" class="sh-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left text-slate-300">90s CRT Scanlines</button>
+            <button data-shader="shader-nomad" class="sh-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left text-slate-300">Nomad LCD</button>
           </div>
         </div>
 
-        <!-- Sega Genesis Header Breakdown -->
-        <div class="p-3 rounded-2xl bg-[#040D18] border border-sky-400/20 space-y-1.5 text-[10px]">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-sky-400 font-semibold">HEADER (0x0100–0x01FF)</span>
-            <span id="kChecksumBadge" class="px-2 py-0.5 rounded-full text-[9px] bg-white/10 text-slate-400">NO ROM</span>
+        <!-- Volume -->
+        <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Master Volume</span>
+            <span id="valVol" class="font-mono text-[#00F0FF]">100%</span>
           </div>
-          <div class="grid grid-cols-3 gap-y-1">
-            <span class="text-slate-500">CONSOLE</span><span id="kConsole" class="col-span-2 text-slate-200 truncate">—</span>
-            <span class="text-slate-500">OVERSEAS</span><span id="kOverseas" class="col-span-2 text-sky-300 truncate">—</span>
-            <span class="text-slate-500">DOMESTIC</span><span id="kDomestic" class="col-span-2 text-slate-200 truncate">—</span>
-            <span class="text-slate-500">COPYRIGHT</span><span id="kCopy" class="col-span-2 text-slate-200 truncate">—</span>
-            <span class="text-slate-500">PRODUCT</span><span id="kSerial" class="col-span-2 text-slate-200 truncate">—</span>
-            <span class="text-slate-500">I/O / REG</span><span id="kRegion" class="col-span-2 text-emerald-300 truncate">—</span>
-            <span class="text-slate-500">ROM/SRAM</span><span id="kRomSram" class="col-span-2 text-pink-300 truncate">—</span>
-          </div>
+          <input id="rngVol" type="range" min="0" max="100" value="100" class="w-full accent-[#FF2A85]" />
         </div>
 
-        <!-- Interactive Hex/ASCII Viewer -->
-        <div class="p-3 rounded-2xl bg-[#030911] border border-sky-400/20 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] text-sky-400 font-semibold">HEX / ASCII VIEWER</span>
-            <div class="flex items-center gap-1">
-              <input id="hexOffsetInput" type="text" placeholder="0x0000" value="0x0000" class="w-20 px-2 py-0.5 rounded bg-black/70 border border-sky-400/30 text-[10px] text-sky-200 focus:outline-none" />
-              <button id="btnHexJump" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-[10px]">Jump</button>
-            </div>
-          </div>
-          <pre id="hexDumpPre" class="text-[9px] leading-4 text-sky-200/80 max-h-40 overflow-auto select-all">Load a Sega Genesis cartridge to inspect binary memory.</pre>
-        </div>
-
-        <!-- Game Genie / PAR Cheat Manager -->
-        <div class="p-3 rounded-2xl bg-[#040D18] border border-sky-400/20 space-y-2 font-sans">
+        <!-- Controller Customization -->
+        <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Cheat Code Manager</span>
-            <span class="font-mono text-[9px] text-slate-400">Game Genie / PAR</span>
+            <span class="text-xs font-semibold text-white">Controller Layout</span>
+            <span id="gpBadge" class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-white/10 text-slate-400">NO GAMEPAD</span>
           </div>
-          <div class="flex gap-2">
-            <input id="cheatInput" type="text" placeholder="XXXX-XXXX or XXXXXX:YYYY" class="flex-1 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 font-mono text-xs text-sky-200 focus:outline-none focus:border-sky-400" />
-            <button id="btnApplyCheat" class="px-3.5 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-semibold">Apply</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnPad3" class="py-2 rounded-xl bg-[#00F0FF]/15 border border-[#00F0FF]/60 text-[#00F0FF] text-xs font-semibold">3-Button</button>
+            <button id="btnPad6" class="py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold">6-Button</button>
           </div>
-          <div id="cheatList" class="space-y-1"></div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Button Scale</span>
+            <span id="valScale" class="font-mono text-[#00F0FF]">100%</span>
+          </div>
+          <input id="rngScale" type="range" min="80" max="120" value="100" class="w-full accent-[#00F0FF]" />
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Button Opacity</span>
+            <span id="valOpacity" class="font-mono text-[#00F0FF]">80%</span>
+          </div>
+          <input id="rngOpacity" type="range" min="30" max="100" value="80" class="w-full accent-[#00F0FF]" />
+
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-slate-300">Haptic Feedback</span>
+            <input id="chkHaptic" type="checkbox" checked class="w-4 h-4 accent-[#FF2A85] rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-slate-300">Show Touch Controls</span>
+            <input id="chkTouchVis" type="checkbox" checked class="w-4 h-4 accent-[#00F0FF] rounded" />
+          </label>
+        </div>
+
+        <!-- Keyboard Remapper -->
+        <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Keyboard Remapping</span>
+            <button id="btnResetKeys" class="text-[11px] text-[#00F0FF] hover:underline">Defaults</button>
+          </div>
+          <div id="keyMapGrid" class="grid grid-cols-2 gap-1.5 font-mono text-[10px]"></div>
         </div>
       </div>
     </div>
@@ -928,42 +955,66 @@
 
   <script>
     /* =========================================================================
-       1. TELEGRAM MINI APP SAFE-AREA BINDING (NEVER AUTO-FULLSCREEN!)
+       1. TELEGRAM FULLSCREEN + BULLETPROOF SAFE-AREA ENGINE
        ========================================================================= */
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    let tgFullscreenRequested = false;
 
-    function syncSafeAreas() {
+    function updateSafeAreas() {
       const root = document.documentElement;
+      const isPortrait = window.innerHeight >= window.innerWidth;
+
       if (tg) {
         const s = tg.safeAreaInset || {};
         const c = tg.contentSafeAreaInset || {};
-        const top = (s.top || 0) + (c.top || 0);
+        let top = (s.top || 0) + (c.top || 0);
         const bottom = (s.bottom || 0) + (c.bottom || 0);
         const left = (s.left || 0) + (c.left || 0);
         const right = (s.right || 0) + (c.right || 0);
-        if (top > 0) root.style.setProperty('--safe-top', `${top}px`);
-        if (bottom > 0) root.style.setProperty('--safe-bottom', `${bottom}px`);
-        if (left > 0) root.style.setProperty('--safe-left', `${left}px`);
-        if (right > 0) root.style.setProperty('--safe-right', `${right}px`);
+
+        // ANDROID TELEGRAM FULLSCREEN FIX:
+        // If fullscreen is active or requested and Telegram temporarily reports 0,
+        // enforce a safe minimum clearance below the OS status bar + Telegram header.
+        const inTgApp = Boolean(tg.platform && tg.platform !== 'unknown');
+        if (inTgApp && (tg.isFullscreen || tgFullscreenRequested) && top < 44) {
+          top = isPortrait ? 92 : 52;
+        }
+
+        if (top > 0) root.style.setProperty('--top-inset', `${top}px`);
+        if (bottom > 0) root.style.setProperty('--bottom-inset', `${bottom}px`);
+        if (left > 0) root.style.setProperty('--left-inset', `${left}px`);
+        if (right > 0) root.style.setProperty('--right-inset', `${right}px`);
+
         if (tg.viewportStableHeight) {
           root.style.setProperty('--app-height', `${tg.viewportStableHeight}px`);
         }
+        document.getElementById('fsBadge').textContent = tg.isFullscreen ? 'ACTIVE' : 'STANDARD';
+      } else {
+        document.getElementById('fsBadge').textContent = document.fullscreenElement ? 'ACTIVE' : 'STANDARD';
       }
     }
 
     function initTelegram() {
-      if (!tg) return;
+      if (!tg) { updateSafeAreas(); return; }
       try {
         tg.ready();
         tg.expand();
-        if (tg.setHeaderColor) tg.setHeaderColor('#05080D');
-        if (tg.setBackgroundColor) tg.setBackgroundColor('#05080D');
-        if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-        syncSafeAreas();
-        if (tg.onEvent) {
-          tg.onEvent('safeAreaChanged', syncSafeAreas);
-          tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
-          tg.onEvent('viewportChanged', syncSafeAreas);
+        if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+        if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#05080D');
+        if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#05080D');
+        if (typeof tg.requestFullscreen === 'function') {
+          tgFullscreenRequested = true;
+          try { tg.requestFullscreen(); } catch (_) {}
+        }
+        updateSafeAreas();
+        setTimeout(updateSafeAreas, 150);
+        setTimeout(updateSafeAreas, 500);
+
+        if (typeof tg.onEvent === 'function') {
+          tg.onEvent('safeAreaChanged', updateSafeAreas);
+          tg.onEvent('contentSafeAreaChanged', updateSafeAreas);
+          tg.onEvent('fullscreenChanged', updateSafeAreas);
+          tg.onEvent('viewportChanged', updateSafeAreas);
         }
         if (tg.BackButton) {
           tg.BackButton.onClick(() => closeAllSheets());
@@ -971,12 +1022,14 @@
       } catch (e) {}
     }
 
+    window.addEventListener('resize', updateSafeAreas);
+
     function haptic(style = 'light') {
       if (!state.haptics) return;
       try {
         if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style);
-        else if (navigator.vibrate) navigator.vibrate(style === 'medium' ? 12 : 7);
-      } catch (e) {}
+        else if (navigator.vibrate) navigator.vibrate(8);
+      } catch (_) {}
     }
 
     function showToast(msg, tone = 'info') {
@@ -984,19 +1037,19 @@
       const el = document.createElement('div');
       const border = tone === 'error' ? 'border-rose-500/60 text-rose-200'
         : tone === 'success' ? 'border-emerald-400/60 text-emerald-200'
-        : 'border-sky-400/50 text-slate-100';
+        : 'border-[#00F0FF]/50 text-slate-100';
       el.className = `glass-pill px-4 py-2 rounded-full text-xs font-medium border ${border} text-center transition-all duration-300 opacity-0 translate-y-2`;
       el.textContent = msg;
       stack.appendChild(el);
       requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
       setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => el.remove(), 260);
+        setTimeout(() => el.remove(), 250);
       }, 2400);
     }
 
     /* =========================================================================
-       2. APPLICATION STATE
+       2. STATE & CONSTANTS
        ========================================================================= */
     const CDN_MIRRORS = [
       'https://cdn.emulatorjs.org/stable/data/',
@@ -1012,7 +1065,7 @@
     const state = {
       running: false,
       paused: false,
-      speedIdx: 0, // 0=1x, 1=2x, 2=3x
+      speedIdx: 0,
       cdnIdx: 0,
       volume: 1.0,
       haptics: true,
@@ -1023,7 +1076,7 @@
       sessionStart: Date.now(),
       cheats: [],
       rebinding: null,
-      keys: JSON.parse(localStorage.getItem('g1_keys_v2') || 'null') || {
+      keys: JSON.parse(localStorage.getItem('g1_keys_v3') || 'null') || {
         up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight',
         a: 'KeyZ', b: 'KeyX', c: 'KeyC',
         x: 'KeyA', y: 'KeyS', z: 'KeyD',
@@ -1032,28 +1085,20 @@
     };
 
     /* =========================================================================
-       3. UNOBSTRUCTED JAPANESE SYNTHWAVE STANDBY CANVAS
+       3. JAPANESE SYNTHWAVE STANDBY CANVAS
        ========================================================================= */
     const standbyCanvas = document.getElementById('standbyCanvas');
     const sCtx = standbyCanvas.getContext('2d');
-    const codeGlyphs = [
-      '0x000100 SEGA GENESIS', 'MC68000 @ 7.67MHz', 'YM2612_FM(0xA04000)',
-      'VDP_DMA_XFER(0xC00004)', 'Z80_BUSREQ(0xA11100)', '01011001 01001101',
-      'CHK_16B == 0x18E', 'void sys_init(void)'
-    ];
     const codeLines = Array.from({ length: 12 }, (_, i) => ({
-      x: 22 + (i % 6) * 105,
+      x: 20 + (i % 6) * 105,
       y: Math.random() * 480,
       spd: 0.25 + Math.random() * 0.35,
-      txt: codeGlyphs[i % codeGlyphs.length]
+      txt: ['0x000100 SEGA GENESIS', 'MC68000 @ 7.67MHz', 'YM2612_FM(0xA04000)', 'VDP_DMA(0xC00004)', 'Z80_BUSREQ', 'CHK_16B == 0x18E'][i % 6]
     }));
 
     function drawStandby(t) {
       if (state.running) return;
-      const w = standbyCanvas.width;
-      const h = standbyCanvas.height;
-
-      // Obsidian Sky
+      const w = standbyCanvas.width, h = standbyCanvas.height;
       const bg = sCtx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, '#04070D');
       bg.addColorStop(0.55, '#091224');
@@ -1061,45 +1106,41 @@
       sCtx.fillStyle = bg;
       sCtx.fillRect(0, 0, w, h);
 
-      // Subtle Drifting Cyan Kernel Code Glyphs
+      // Subtle cyan C/68000 kernel code drift
       sCtx.font = '10px "JetBrains Mono", monospace';
-      sCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      sCtx.fillStyle = 'rgba(0, 240, 255, 0.08)';
       for (const c of codeLines) {
         sCtx.fillText(c.txt, c.x, c.y);
         c.y += c.spd;
         if (c.y > h + 16) c.y = -12;
       }
 
-      // Sakura-Pink Striped Synthwave Sun
-      const sunX = w * 0.60;
-      const sunY = h * 0.52;
-      const sunR = 86;
+      // Horizontal-striped glowing sakura-pink sun
+      const sunX = w * 0.62, sunY = h * 0.50, sunR = 84;
       sCtx.save();
       sCtx.beginPath();
       sCtx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
       sCtx.clip();
       const sGrad = sCtx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
       sGrad.addColorStop(0, '#FF7AC6');
-      sGrad.addColorStop(0.55, '#FF2E93');
+      sGrad.addColorStop(0.55, '#FF2A85');
       sGrad.addColorStop(1, '#9D174D');
       sCtx.fillStyle = sGrad;
       sCtx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
 
       sCtx.fillStyle = '#070E1C';
       for (let sy = sunY + 4; sy < sunY + sunR; sy += 11) {
-        const thick = Math.min(6, 1.5 + (sy - sunY) * 0.05);
-        sCtx.fillRect(sunX - sunR, sy, sunR * 2, thick);
+        sCtx.fillRect(sunX - sunR, sy, sunR * 2, Math.min(6, 1.5 + (sy - sunY) * 0.05));
       }
       sCtx.restore();
 
-      // Animated Great Wave of Kanagawa (Layered Cyan/Pink Crests)
+      // Animated retro Great Wave
       const time = t * 0.0012;
       const waves = [
-        { amp: 14, freq: 0.011, base: h * 0.66, fill: 'rgba(14, 116, 144, 0.58)', stroke: 'rgba(255, 117, 195, 0.8)' },
-        { amp: 18, freq: 0.014, base: h * 0.74, fill: 'rgba(30, 58, 138, 0.78)', stroke: 'rgba(255, 190, 230, 0.9)' },
-        { amp: 12, freq: 0.019, base: h * 0.83, fill: 'rgba(7, 25, 48, 0.94)', stroke: 'rgba(56, 189, 248, 0.8)' }
+        { amp: 14, freq: 0.011, base: h * 0.66, fill: 'rgba(14, 116, 144, 0.55)', stroke: 'rgba(255, 117, 195, 0.78)' },
+        { amp: 18, freq: 0.014, base: h * 0.74, fill: 'rgba(30, 58, 138, 0.78)', stroke: 'rgba(255, 190, 230, 0.88)' },
+        { amp: 12, freq: 0.019, base: h * 0.83, fill: 'rgba(7, 25, 48, 0.94)', stroke: 'rgba(0, 240, 255, 0.75)' }
       ];
-
       waves.forEach((wv, idx) => {
         sCtx.beginPath();
         sCtx.moveTo(0, h);
@@ -1113,43 +1154,35 @@
         sCtx.fillStyle = wv.fill;
         sCtx.fill();
         sCtx.strokeStyle = wv.stroke;
-        sCtx.lineWidth = idx === 1 ? 2.5 : 1.5;
+        sCtx.lineWidth = idx === 1 ? 2.4 : 1.4;
         sCtx.stroke();
       });
     }
 
     /* =========================================================================
-       4. REAL CLIENT-SIDE ROM ENGINE (ZIP DEFLATE + SMD DE-INTERLEAVER + 68K HEADER)
+       4. CLIENT-SIDE ZIP EXTRACTOR + SMD DE-INTERLEAVER + 68000 HEADER PARSER
        ========================================================================= */
     async function extractRomFromZip(arrayBuffer) {
       const view = new DataView(arrayBuffer);
       const bytes = new Uint8Array(arrayBuffer);
       let offset = 0;
       const validExts = ['.md', '.bin', '.gen', '.smd', '.68k'];
-
       while (offset + 30 <= bytes.length) {
-        const sig = view.getUint32(offset, true);
-        if (sig !== 0x04034b50) break; // Local file header signature
+        if (view.getUint32(offset, true) !== 0x04034b50) break;
         const method = view.getUint16(offset + 8, true);
         const compSize = view.getUint32(offset + 18, true);
         const nameLen = view.getUint16(offset + 26, true);
         const extraLen = view.getUint16(offset + 28, true);
-        const nameBytes = bytes.subarray(offset + 30, offset + 30 + nameLen);
-        const entryName = new TextDecoder().decode(nameBytes);
+        const entryName = new TextDecoder().decode(bytes.subarray(offset + 30, offset + 30 + nameLen));
         const dataStart = offset + 30 + nameLen + extraLen;
         const compData = bytes.subarray(dataStart, dataStart + compSize);
-
-        const lower = entryName.toLowerCase();
-        if (validExts.some(ext => lower.endsWith(ext))) {
-          if (method === 0) {
-            return { name: entryName.split('/').pop(), buffer: compData.slice().buffer };
-          } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        if (validExts.some(ext => entryName.toLowerCase().endsWith(ext))) {
+          if (method === 0) return { name: entryName.split('/').pop(), buffer: compData.slice().buffer };
+          if (method === 8 && typeof DecompressionStream !== 'undefined') {
             const ds = new DecompressionStream('deflate-raw');
-            const writer = ds.writable.getWriter();
-            writer.write(compData);
-            writer.close();
-            const outBuf = await new Response(ds.readable).arrayBuffer();
-            return { name: entryName.split('/').pop(), buffer: outBuf };
+            const w = ds.writable.getWriter();
+            w.write(compData); w.close();
+            return { name: entryName.split('/').pop(), buffer: await new Response(ds.readable).arrayBuffer() };
           }
         }
         offset = dataStart + compSize;
@@ -1165,12 +1198,10 @@
       }
       return s.replace(/\s+/g, ' ').trim();
     }
-
     function readU32BE(bytes, off) {
       if (off + 3 >= bytes.length) return 0;
       return ((bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3]) >>> 0;
     }
-
     function hex32(n) { return '0x' + n.toString(16).toUpperCase().padStart(8, '0'); }
 
     function isSmdDump(bytes) {
@@ -1185,8 +1216,7 @@
       const blocks = Math.floor((bytes.length - 512) / 16384);
       const out = new Uint8Array(blocks * 16384);
       for (let b = 0; b < blocks; b++) {
-        const src = 512 + b * 16384;
-        const dst = b * 16384;
+        const src = 512 + b * 16384, dst = b * 16384;
         for (let i = 0; i < 8192; i++) {
           out[dst + i * 2 + 1] = bytes[src + i];
           out[dst + i * 2]     = bytes[src + 8192 + i];
@@ -1195,59 +1225,39 @@
       return out;
     }
 
-    async function processCartridgeFile(file) {
+    async function processRomFile(file) {
       let name = file.name;
       let buf = await file.arrayBuffer();
       let bytes = new Uint8Array(buf);
 
-      // Extract ZIP if needed
       if (name.toLowerCase().endsWith('.zip') || (bytes[0] === 0x50 && bytes[1] === 0x4B)) {
-        const extracted = await extractRomFromZip(buf);
-        if (extracted) {
-          name = extracted.name;
-          buf = extracted.buffer;
-          bytes = new Uint8Array(buf);
-        }
+        const ext = await extractRomFromZip(buf);
+        if (ext) { name = ext.name; buf = ext.buffer; bytes = new Uint8Array(buf); }
       }
 
       let fmt = 'BIN/MD';
       if (isSmdDump(bytes)) {
         bytes = deinterleaveSmd(bytes);
         buf = bytes.buffer;
-        fmt = 'SMD → BIN';
+        fmt = 'SMD→BIN';
       }
 
       const consoleName = readAscii(bytes, 0x100, 16) || 'SEGA GENESIS';
-      const copyright   = readAscii(bytes, 0x110, 16) || 'UNKNOWN';
-      const domestic    = readAscii(bytes, 0x120, 48) || name.replace(/\.[^.]+$/, '');
-      const overseas    = readAscii(bytes, 0x150, 48) || domestic;
-      const serial      = readAscii(bytes, 0x180, 14) || 'N/A';
-      const ioSupport   = readAscii(bytes, 0x190, 16) || 'J';
-      const regionRaw   = readAscii(bytes, 0x1F0, 16);
-
+      const domestic = readAscii(bytes, 0x120, 48) || name.replace(/\.[^.]+$/, '');
+      const overseas = readAscii(bytes, 0x150, 48) || domestic;
+      const serial = readAscii(bytes, 0x180, 14) || 'N/A';
+      const regionRaw = readAscii(bytes, 0x1F0, 16);
       const regs = [];
       if (regionRaw.includes('J')) regs.push('J');
       if (regionRaw.includes('U')) regs.push('U');
       if (regionRaw.includes('E')) regs.push('E');
       const region = regs.length ? regs.join('/') : (regionRaw || 'WORLD');
 
-      const hasSram = bytes.length > 0x1B1 && bytes[0x1B0] === 0x52 && bytes[0x1B1] === 0x41;
-      const sramStr = hasSram ? `${hex32(readU32BE(bytes, 0x1B4))}–${hex32(readU32BE(bytes, 0x1B8))}` : 'None';
-
-      // 16-bit Big-Endian Checksum (0x200 to EOF vs 0x18E)
       const headerChk = bytes.length > 0x18F ? ((bytes[0x18E] << 8) | bytes[0x18F]) : 0;
       let calcChk = 0;
       for (let i = 0x200; i + 1 < bytes.length; i += 2) {
         calcChk = (calcChk + ((bytes[i] << 8) | bytes[i + 1])) & 0xFFFF;
       }
-
-      const vectors = {
-        ssp: hex32(readU32BE(bytes, 0x00)),
-        pc:  hex32(readU32BE(bytes, 0x04)),
-        bus: hex32(readU32BE(bytes, 0x08)),
-        hbl: hex32(readU32BE(bytes, 0x70)),
-        vbl: hex32(readU32BE(bytes, 0x78))
-      };
 
       return {
         id: `${name}_${bytes.length}`,
@@ -1256,24 +1266,25 @@
         lastPlayed: Date.now(),
         meta: {
           console: consoleName,
-          domestic,
-          overseas,
-          copyright,
+          title: overseas,
           serial,
-          ioSupport,
           region,
-          sizeMbit: `${(bytes.length * 8 / 1048576).toFixed(1)} Mbit (${fmt})`,
-          sramStr,
-          vectors,
+          size: `${(bytes.length * 8 / 1048576).toFixed(1)} Mbit (${fmt})`,
           checksumValid: calcChk === headerChk,
           headerChk: '0x' + headerChk.toString(16).toUpperCase().padStart(4, '0'),
-          calcChk: '0x' + calcChk.toString(16).toUpperCase().padStart(4, '0')
+          calcChk: '0x' + calcChk.toString(16).toUpperCase().padStart(4, '0'),
+          vectors: {
+            ssp: hex32(readU32BE(bytes, 0x00)),
+            pc:  hex32(readU32BE(bytes, 0x04)),
+            hbl: hex32(readU32BE(bytes, 0x70)),
+            vbl: hex32(readU32BE(bytes, 0x78))
+          }
         }
       };
     }
 
     function renderHexAt(offset = 0) {
-      const pre = document.getElementById('hexDumpPre');
+      const pre = document.getElementById('hexDump');
       if (!state.activeBytes) {
         pre.textContent = 'Load a Sega Genesis cartridge to inspect binary memory.';
         return;
@@ -1299,43 +1310,38 @@
 
     function updateKernelUI(meta) {
       if (!meta) {
-        ['vSsp','vPc','vBus','vHbl','vVbl','kConsole','kOverseas','kDomestic','kCopy','kSerial','kRegion','kRomSram']
-          .forEach(id => document.getElementById(id).textContent = '—');
-        const b = document.getElementById('kChecksumBadge');
+        ['vSsp','vPc','vHbl','vVbl','kConsole','kTitle','kSerial','kRegion','kSize'].forEach(id => document.getElementById(id).textContent = '—');
+        const b = document.getElementById('kChecksum');
         b.textContent = 'NO ROM';
         b.className = 'px-2 py-0.5 rounded-full text-[9px] bg-white/10 text-slate-400';
         renderHexAt(0);
         return;
       }
       document.getElementById('vSsp').textContent = meta.vectors.ssp;
-      document.getElementById('vPc').textContent  = meta.vectors.pc;
-      document.getElementById('vBus').textContent = meta.vectors.bus;
+      document.getElementById('vPc').textContent = meta.vectors.pc;
       document.getElementById('vHbl').textContent = meta.vectors.hbl;
       document.getElementById('vVbl').textContent = meta.vectors.vbl;
+      document.getElementById('kConsole').textContent = meta.console;
+      document.getElementById('kTitle').textContent = meta.title;
+      document.getElementById('kSerial').textContent = meta.serial;
+      document.getElementById('kRegion').textContent = meta.region;
+      document.getElementById('kSize').textContent = meta.size;
 
-      document.getElementById('kConsole').textContent  = meta.console;
-      document.getElementById('kOverseas').textContent = meta.overseas;
-      document.getElementById('kDomestic').textContent = meta.domestic;
-      document.getElementById('kCopy').textContent     = meta.copyright;
-      document.getElementById('kSerial').textContent   = meta.serial;
-      document.getElementById('kRegion').textContent   = `${meta.ioSupport} · ${meta.region}`;
-      document.getElementById('kRomSram').textContent  = `${meta.sizeMbit} · SRAM: ${meta.sramStr}`;
-
-      const badge = document.getElementById('kChecksumBadge');
+      const b = document.getElementById('kChecksum');
       if (meta.checksumValid) {
-        badge.textContent = `VERIFIED ${meta.headerChk}`;
-        badge.className = 'px-2 py-0.5 rounded-full text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        b.textContent = `VERIFIED ${meta.headerChk}`;
+        b.className = 'px-2 py-0.5 rounded-full text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
       } else {
-        badge.textContent = `MISMATCH ${meta.calcChk}`;
-        badge.className = 'px-2 py-0.5 rounded-full text-[9px] bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        b.textContent = `MISMATCH ${meta.calcChk}`;
+        b.className = 'px-2 py-0.5 rounded-full text-[9px] bg-amber-500/20 text-amber-300 border border-amber-400/40';
       }
       renderHexAt(0);
     }
 
     /* =========================================================================
-       5. INDEXEDDB PRIVATE VAULT & SAVE STATES
+       5. INDEXEDDB PRIVATE VAULT & 4-SLOT SAVE STATES
        ========================================================================= */
-    const DB_NAME = 'GenesisOneProDB';
+    const DB_NAME = 'GenesisOneVaultDB';
     let dbInst = null;
 
     function openDB() {
@@ -1353,14 +1359,12 @@
         } catch (e) { rej(e); }
       });
     }
-
     async function dbPut(store, obj) {
       const db = await openDB();
       return new Promise((res, rej) => {
         const tx = db.transaction(store, 'readwrite');
         tx.objectStore(store).put(obj);
-        tx.oncomplete = res;
-        tx.onerror = rej;
+        tx.oncomplete = res; tx.onerror = rej;
       });
     }
     async function dbGetAll(store) {
@@ -1377,41 +1381,40 @@
       return new Promise((res, rej) => {
         const tx = db.transaction(store, 'readwrite');
         tx.objectStore(store).delete(key);
-        tx.oncomplete = res;
-        tx.onerror = rej;
+        tx.oncomplete = res; tx.onerror = rej;
       });
     }
 
     async function renderVault() {
       const roms = await dbGetAll('roms').catch(() => []);
-      document.getElementById('vaultCountBadge').textContent = roms.length;
+      document.getElementById('vaultBadge').textContent = roms.length;
       const list = document.getElementById('vaultList');
       if (!roms.length) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Your Private Vault is empty.<br/>Import your own .md, .bin, .gen, .smd, or .zip cartridges.</div>`;
+        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Your Private Vault is empty.<br/>Import your own .md, .bin, .gen, .smd, or .zip ROMs.</div>`;
         return;
       }
       list.innerHTML = '';
       roms.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0)).forEach(cart => {
         const row = document.createElement('div');
-        row.className = 'p-3 rounded-2xl bg-black/40 border border-white/10 hover:border-sky-400/40 flex items-center justify-between gap-2.5 transition';
+        row.className = 'p-3 rounded-2xl bg-black/40 border border-white/10 hover:border-[#00F0FF]/40 flex items-center justify-between gap-2.5 transition';
         row.innerHTML = `
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 mb-0.5">
-              <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono text-[9px] font-semibold">${cart.meta.region}</span>
-              <span class="font-mono text-[9px] text-slate-400">${cart.meta.sizeMbit}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#00F0FF]/20 text-[#00F0FF] font-mono text-[9px] font-semibold">${cart.meta.region}</span>
+              <span class="font-mono text-[9px] text-slate-400">${cart.meta.size}</span>
             </div>
-            <div class="text-xs font-semibold text-white truncate">${cart.meta.overseas}</div>
+            <div class="text-xs font-semibold text-white truncate">${cart.meta.title}</div>
             <div class="text-[10px] font-mono text-slate-500 truncate">${cart.name}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button class="btn-run px-3 py-1.5 rounded-full bg-white/10 hover:bg-pink-500 text-white text-[11px] font-semibold transition">Play</button>
+            <button class="btn-run px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#FF2A85] text-white text-[11px] font-semibold transition">Play</button>
             <button class="btn-del w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/80 text-slate-400 hover:text-white text-xs transition">✕</button>
           </div>
         `;
         row.querySelector('.btn-run').addEventListener('click', () => { closeAllSheets(); mountCartridge(cart); });
         row.querySelector('.btn-del').addEventListener('click', async () => {
           await dbDel('roms', cart.id);
-          showToast('Cartridge deleted');
+          showToast('Cartridge removed');
           renderVault();
         });
         list.appendChild(row);
@@ -1420,13 +1423,13 @@
 
     async function renderStates() {
       const grid = document.getElementById('statesGrid');
-      const title = document.getElementById('statesRomTitle');
+      const title = document.getElementById('statesTitle');
       if (!state.activeCart) {
         title.textContent = 'Load a cartridge to manage save states';
         grid.innerHTML = '';
         return;
       }
-      title.textContent = state.activeCart.meta.overseas;
+      title.textContent = state.activeCart.meta.title;
       const all = await dbGetAll('states').catch(() => []);
       grid.innerHTML = '';
       for (let slot = 1; slot <= 4; slot++) {
@@ -1436,15 +1439,15 @@
         card.className = 'p-3 rounded-2xl bg-black/45 border border-white/10 flex flex-col gap-2';
         card.innerHTML = `
           <div class="flex items-center justify-between font-mono text-[10px]">
-            <span class="text-sky-300 font-semibold">SLOT 0${slot}</span>
+            <span class="text-[#00F0FF] font-semibold">SLOT 0${slot}</span>
             <span class="text-slate-500">${saved ? new Date(saved.savedAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) : 'EMPTY'}</span>
           </div>
           <div class="h-16 rounded-xl bg-black/60 border border-white/5 flex items-center justify-center overflow-hidden">
             ${saved && saved.thumb ? `<img src="${saved.thumb}" class="w-full h-full object-cover" />` : `<span class="font-mono text-[9px] text-slate-600">${saved ? 'SAVED' : 'NO DATA'}</span>`}
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button class="b-save py-1.5 rounded-xl bg-white/10 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-semibold transition">Save</button>
-            <button class="b-load py-1.5 rounded-xl bg-white/5 hover:bg-pink-500 text-[10px] font-semibold transition ${saved ? '' : 'opacity-30 pointer-events-none'}">Load</button>
+            <button class="b-save py-1.5 rounded-xl bg-white/10 hover:bg-[#00F0FF] hover:text-slate-950 text-[10px] font-semibold transition">Save</button>
+            <button class="b-load py-1.5 rounded-xl bg-white/5 hover:bg-[#FF2A85] text-[10px] font-semibold transition ${saved ? '' : 'opacity-30 pointer-events-none'}">Load</button>
           </div>
         `;
         card.querySelector('.b-save').addEventListener('click', () => postCore({ type: 'SAVE_STATE', slot }));
@@ -1458,18 +1461,18 @@
     async function handleFile(file) {
       if (!file) return;
       try {
-        const cart = await processCartridgeFile(file);
+        const cart = await processRomFile(file);
         await dbPut('roms', cart).catch(() => {});
         await renderVault();
         closeAllSheets();
         mountCartridge(cart);
       } catch (e) {
-        showToast('Failed to load cartridge', 'error');
+        showToast('Failed to read cartridge', 'error');
       }
     }
 
     /* =========================================================================
-       6. ISOLATED GENESIS PLUS GX WASM RUNTIME (IFRAME + POSTMESSAGE)
+       6. ISOLATED GENESIS PLUS GX WEBASSEMBLY CORE (IFRAME + POSTMESSAGE)
        ========================================================================= */
     function postCore(msg) {
       if (state.iframe && state.iframe.contentWindow) {
@@ -1477,9 +1480,9 @@
       }
     }
 
-    function setActiveControls(enabled) {
-      ['btnFnPause', 'btnFnStates', 'btnFnReset', 'btnFnSpeed', 'btnVaultEject'].forEach(id => {
-        document.getElementById(id).disabled = !enabled;
+    function setRunningUI(active) {
+      ['btnPause', 'btnStates', 'btnReset', 'btnSpeed', 'btnVaultEject'].forEach(id => {
+        document.getElementById(id).disabled = !active;
       });
     }
 
@@ -1497,13 +1500,14 @@
 
       document.getElementById('coreLoader').classList.add('hidden');
       document.getElementById('coreLoader').classList.remove('flex');
-      document.getElementById('standbyDock').classList.remove('hidden');
+      document.getElementById('insertCardOverlay').classList.remove('hidden');
       document.getElementById('brandTitle').textContent = 'GENESIS // ONE';
-      document.getElementById('statusLed').className = 'status-led';
-      document.getElementById('osdStateText').textContent = 'STANDBY ◼';
-      document.getElementById('fnPauseLabel').textContent = 'Pause';
+      document.getElementById('pinkLed').className = 'pink-led';
+      document.getElementById('osdState').textContent = 'STANDBY ◼';
+      document.getElementById('icoPause').classList.remove('hidden');
+      document.getElementById('icoPlay').classList.add('hidden');
 
-      setActiveControls(false);
+      setRunningUI(false);
       updateKernelUI(null);
       renderStates();
       renderCheats();
@@ -1515,19 +1519,17 @@
       state.activeBytes = new Uint8Array(cart.buffer);
       state.sessionStart = Date.now();
       state.speedIdx = 0;
-      document.getElementById('btnFnSpeed').textContent = '1×';
-      document.getElementById('btnLandSpeed').textContent = '1×';
+      document.getElementById('btnSpeed').textContent = '1x';
 
-      document.getElementById('standbyDock').classList.add('hidden');
-      document.getElementById('brandTitle').textContent = cart.meta.overseas;
-      document.getElementById('statusLed').className = 'status-led loading';
-      document.getElementById('osdStateText').textContent = 'LOADING ▸';
+      document.getElementById('insertCardOverlay').classList.add('hidden');
+      document.getElementById('brandTitle').textContent = cart.meta.title;
+      document.getElementById('osdState').textContent = 'LOADING ▸';
       updateKernelUI(cart.meta);
       renderStates();
 
       const loader = document.getElementById('coreLoader');
-      document.getElementById('loaderTitle').textContent = cart.meta.overseas;
-      document.getElementById('loaderSub').textContent = `Initializing Genesis Plus GX (${cart.meta.sizeMbit})...`;
+      document.getElementById('loaderTitle').textContent = cart.meta.title;
+      document.getElementById('loaderSub').textContent = `Initializing Genesis Plus GX (${cart.meta.size})...`;
       document.getElementById('loaderBar').style.width = '45%';
       document.getElementById('loaderErrActions').classList.add('hidden');
       document.getElementById('loaderErrActions').classList.remove('flex');
@@ -1577,7 +1579,7 @@
         window.EJS_gameUrl = romUrl;
         window.EJS_pathtodata = m.cdn;
         window.EJS_startOnLoaded = true;
-        window.EJS_color = '#FF2E93';
+        window.EJS_color = '#FF2A85';
         window.EJS_backgroundColor = '#05080D';
         window.EJS_VirtualGamepadSettings = [];
         window.EJS_onGameStart = () => window.parent.postMessage({ type: 'STARTED' }, '*');
@@ -1629,7 +1631,7 @@
       state.loadTimer = setTimeout(() => {
         if (!state.running) {
           document.getElementById('loaderTitle').textContent = 'WebAssembly Core Timeout';
-          document.getElementById('loaderSub').textContent = 'CDN mirror unreachable or offline. Switch mirror to retry.';
+          document.getElementById('loaderSub').textContent = 'CDN mirror unreachable. Switch mirror to retry.';
           document.getElementById('loaderErrActions').classList.remove('hidden');
           document.getElementById('loaderErrActions').classList.add('flex');
         }
@@ -1644,7 +1646,7 @@
         postCore({
           type: 'BOOT',
           buffer: state.activeCart.buffer,
-          title: state.activeCart.meta.overseas,
+          title: state.activeCart.meta.title,
           cdn: CDN_MIRRORS[state.cdnIdx]
         });
       } else if (m.type === 'STARTED') {
@@ -1654,14 +1656,14 @@
         document.getElementById('loaderBar').style.width = '100%';
         document.getElementById('coreLoader').classList.add('hidden');
         document.getElementById('coreLoader').classList.remove('flex');
-        document.getElementById('statusLed').className = 'status-led running';
-        document.getElementById('osdStateText').textContent = 'PLAY ▶';
-        setActiveControls(true);
+        document.getElementById('pinkLed').className = 'pink-led running';
+        document.getElementById('osdState').textContent = 'PLAY ▶';
+        setRunningUI(true);
         postCore({ type: 'VOL', val: state.volume });
       } else if (m.type === 'ERROR') {
         clearTimeout(state.loadTimer);
         document.getElementById('loaderTitle').textContent = 'Core Load Error';
-        document.getElementById('loaderSub').textContent = 'Unable to load Genesis Plus GX. Try switching CDN mirror.';
+        document.getElementById('loaderSub').textContent = 'Unable to load Genesis Plus GX. Switch CDN mirror.';
         document.getElementById('loaderErrActions').classList.remove('hidden');
         document.getElementById('loaderErrActions').classList.add('flex');
       } else if (m.type === 'STATE_SAVED' && state.activeCart) {
@@ -1678,14 +1680,14 @@
       } else if (m.type === 'SHOT_DATA') {
         const a = document.createElement('a');
         a.href = m.url;
-        a.download = `${(state.activeCart?.meta.overseas || 'genesis').replace(/\s+/g, '_')}.png`;
+        a.download = `${(state.activeCart?.meta.title || 'genesis').replace(/\s+/g, '_')}.png`;
         a.click();
         showToast('Screenshot saved', 'success');
       }
     });
 
     /* =========================================================================
-       7. MULTI-TOUCH 8-WAY SLIDE-ACROSS D-PAD & FACE BUTTONS
+       7. MULTI-TOUCH 8-WAY D-PAD, FACE BUTTONS, KEYBOARD & GAMEPAD API
        ========================================================================= */
     const activeButtons = {};
     function setPadInput(action, pressed) {
@@ -1698,12 +1700,10 @@
     const dpadGlow = document.getElementById('dpadGlow');
     let dpadPtr = null;
 
-    function updateDpadFromPointer(clientX, clientY) {
+    function updateDpad(clientX, clientY) {
       const r = dpadShell.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const dx = clientX - cx;
-      const dy = clientY - cy;
+      const dx = clientX - (r.left + r.width / 2);
+      const dy = clientY - (r.top + r.height / 2);
       const dist = Math.hypot(dx, dy);
       const dz = r.width * 0.14;
 
@@ -1713,18 +1713,12 @@
 
       let u = false, d = false, l = false, ri = false;
       if (dist > dz) {
-        const angle = Math.atan2(dy, dx) * (180 / Math.PI); // -180 to 180
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
         ri = angle > -67.5 && angle < 67.5;
         d  = angle > 22.5 && angle < 157.5;
         l  = angle > 112.5 || angle < -112.5;
         u  = angle < -22.5 && angle > -157.5;
       }
-
-      document.getElementById('arrUp').classList.toggle('lit', u);
-      document.getElementById('arrDown').classList.toggle('lit', d);
-      document.getElementById('arrLeft').classList.toggle('lit', l);
-      document.getElementById('arrRight').classList.toggle('lit', ri);
-
       setPadInput('up', u);
       setPadInput('down', d);
       setPadInput('left', l);
@@ -1734,7 +1728,6 @@
     function releaseDpad() {
       dpadPtr = null;
       dpadGlow.style.opacity = '0';
-      ['arrUp','arrDown','arrLeft','arrRight'].forEach(id => document.getElementById(id).classList.remove('lit'));
       ['up','down','left','right'].forEach(dir => setPadInput(dir, false));
     }
 
@@ -1743,15 +1736,12 @@
       dpadPtr = e.pointerId;
       dpadShell.setPointerCapture(e.pointerId);
       haptic('light');
-      updateDpadFromPointer(e.clientX, e.clientY);
+      updateDpad(e.clientX, e.clientY);
     });
-    dpadShell.addEventListener('pointermove', (e) => {
-      if (e.pointerId === dpadPtr) updateDpadFromPointer(e.clientX, e.clientY);
-    });
+    dpadShell.addEventListener('pointermove', (e) => { if (e.pointerId === dpadPtr) updateDpad(e.clientX, e.clientY); });
     dpadShell.addEventListener('pointerup', (e) => { if (e.pointerId === dpadPtr) releaseDpad(); });
     dpadShell.addEventListener('pointercancel', releaseDpad);
 
-    // Multi-Touch Face & Pill Buttons
     document.querySelectorAll('[data-pad]').forEach(btn => {
       const act = btn.getAttribute('data-pad');
       const ptrs = new Set();
@@ -1775,12 +1765,11 @@
       btn.addEventListener('pointercancel', onUp);
     });
 
-    // Keyboard & Physical Gamepad Polling
     window.addEventListener('keydown', (e) => {
       if (state.rebinding) {
         e.preventDefault();
         state.keys[state.rebinding] = e.code;
-        localStorage.setItem('g1_keys_v2', JSON.stringify(state.keys));
+        localStorage.setItem('g1_keys_v3', JSON.stringify(state.keys));
         state.rebinding = null;
         renderKeyMap();
         return;
@@ -1803,7 +1792,7 @@
       const pads = navigator.getGamepads();
       const pad = pads && Array.from(pads).find(Boolean);
       const dStatus = document.getElementById('desktopGpStatus');
-      const sBadge = document.getElementById('settingsGpBadge');
+      const sBadge = document.getElementById('gpBadge');
 
       if (!pad) {
         if (lastGpId) {
@@ -1815,7 +1804,6 @@
         }
         return;
       }
-
       if (lastGpId !== pad.id) {
         lastGpId = pad.id;
         dStatus.textContent = `Gamepad: ${pad.id.slice(0, 26)}`;
@@ -1824,7 +1812,6 @@
         sBadge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
         showToast('Physical controller connected', 'success');
       }
-
       if (state.running) {
         const axX = pad.axes[0] || 0, axY = pad.axes[1] || 0;
         setPadInput('left',  axX < -0.35 || !!pad.buttons[14]?.pressed);
@@ -1843,7 +1830,7 @@
     }
 
     /* =========================================================================
-       8. SHEETS, SETTINGS, CHEATS & EVENT BINDINGS
+       8. SHEETS, CONTROLS & MAIN LOOP
        ========================================================================= */
     function openSheet(id) {
       closeAllSheets();
@@ -1851,57 +1838,48 @@
       if (tg && tg.BackButton) tg.BackButton.show();
     }
     function closeAllSheets() {
-      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('.sheet-backdrop').forEach(m => m.classList.remove('open'));
       if (tg && tg.BackButton) tg.BackButton.hide();
     }
-
-    document.querySelectorAll('[data-close-sheet]').forEach(b => b.addEventListener('click', closeAllSheets));
-    document.querySelectorAll('.modal-backdrop').forEach(m => {
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAllSheets));
+    document.querySelectorAll('.sheet-backdrop').forEach(m => {
       m.addEventListener('click', (e) => { if (e.target === m) closeAllSheets(); });
     });
 
-    // Header & Function Bar Actions
-    document.getElementById('btnOpenVault').addEventListener('click', () => openSheet('sheetVault'));
-    document.getElementById('btnOpenSettings').addEventListener('click', () => openSheet('sheetSettings'));
-    document.getElementById('btnFnStates').addEventListener('click', () => openSheet('sheetStates'));
-    document.getElementById('btnFnKernel').addEventListener('click', () => openSheet('sheetKernel'));
-
-    function togglePause() {
-      if (!state.running) return;
-      state.paused = !state.paused;
-      postCore({ type: state.paused ? 'PAUSE' : 'RESUME' });
-      document.getElementById('fnPauseLabel').textContent = state.paused ? 'Play' : 'Pause';
-      document.getElementById('btnLandPause').textContent = state.paused ? '▶' : '⏸';
-      document.getElementById('osdStateText').textContent = state.paused ? 'PAUSED ❚❚' : 'PLAY ▶';
-    }
-    function cycleSpeed() {
-      if (!state.running) return;
-      const speeds = [1, 2, 3];
-      state.speedIdx = (state.speedIdx + 1) % speeds.length;
-      const s = speeds[state.speedIdx];
-      document.getElementById('btnFnSpeed').textContent = `${s}×`;
-      document.getElementById('btnLandSpeed').textContent = `${s}×`;
-      postCore({ type: 'SPEED', val: s });
-    }
-
-    document.getElementById('btnFnPause').addEventListener('click', togglePause);
-    document.getElementById('btnLandPause').addEventListener('click', togglePause);
-    document.getElementById('btnFnSpeed').addEventListener('click', cycleSpeed);
-    document.getElementById('btnLandSpeed').addEventListener('click', cycleSpeed);
-    document.getElementById('btnLandStates').addEventListener('click', () => openSheet('sheetStates'));
-    document.getElementById('btnLandMenu').addEventListener('click', () => openSheet('sheetSettings'));
-    document.getElementById('btnFnReset').addEventListener('click', () => {
-      if (state.running) { postCore({ type: 'RESET' }); showToast('Console reset'); }
-    });
-
-    // File Picker Triggers (Standby Screen Click + Button + Vault)
+    // Top Bar & Insert Card Actions
     const romInput = document.getElementById('romInput');
-    document.getElementById('btnLoadCartridge').addEventListener('click', () => romInput.click());
-    document.getElementById('standbyCanvas').addEventListener('click', () => { if (!state.running) romInput.click(); });
+    document.getElementById('btnSelectRom').addEventListener('click', () => romInput.click());
     document.getElementById('btnVaultAdd').addEventListener('click', () => romInput.click());
     romInput.addEventListener('change', (e) => {
       if (e.target.files[0]) handleFile(e.target.files[0]);
       e.target.value = '';
+    });
+
+    document.getElementById('btnOpenVault').addEventListener('click', () => openSheet('sheetVault'));
+    document.getElementById('btnStates').addEventListener('click', () => openSheet('sheetStates'));
+    document.getElementById('btnKernel').addEventListener('click', () => openSheet('sheetKernel'));
+    document.getElementById('btnSettings').addEventListener('click', () => openSheet('sheetSettings'));
+
+    document.getElementById('btnPause').addEventListener('click', () => {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      postCore({ type: state.paused ? 'PAUSE' : 'RESUME' });
+      document.getElementById('icoPause').classList.toggle('hidden', state.paused);
+      document.getElementById('icoPlay').classList.toggle('hidden', !state.paused);
+      document.getElementById('osdState').textContent = state.paused ? 'PAUSED ❚❚' : 'PLAY ▶';
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (state.running) { postCore({ type: 'RESET' }); showToast('Console reset'); }
+    });
+
+    document.getElementById('btnSpeed').addEventListener('click', () => {
+      if (!state.running) return;
+      const speeds = [1, 2, 3];
+      state.speedIdx = (state.speedIdx + 1) % speeds.length;
+      const s = speeds[state.speedIdx];
+      document.getElementById('btnSpeed').textContent = `${s}x`;
+      postCore({ type: 'SPEED', val: s });
     });
 
     document.getElementById('btnVaultEject').addEventListener('click', () => { ejectCartridge(); showToast('Cartridge ejected'); });
@@ -1912,51 +1890,57 @@
     });
     document.getElementById('btnScreenshot').addEventListener('click', () => postCore({ type: 'SHOT' }));
 
-    // Settings Controls
-    document.querySelectorAll('.set-opt').forEach(btn => {
+    // Manual Fullscreen Toggle in Settings
+    document.getElementById('btnToggleFullscreen').addEventListener('click', () => {
+      if (tg && typeof tg.requestFullscreen === 'function') {
+        if (tg.isFullscreen && typeof tg.exitFullscreen === 'function') {
+          tgFullscreenRequested = false;
+          tg.exitFullscreen();
+        } else {
+          tgFullscreenRequested = true;
+          tg.requestFullscreen();
+        }
+        setTimeout(updateSafeAreas, 200);
+      } else {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else document.documentElement.requestFullscreen?.().catch(() => {});
+        setTimeout(updateSafeAreas, 200);
+      }
+    });
+
+    // Shaders
+    document.querySelectorAll('.sh-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         const cls = btn.getAttribute('data-shader');
-        document.getElementById('shaderOverlay').className = `shader-overlay ${cls}`;
-        document.querySelectorAll('.set-opt').forEach(b => {
-          b.className = 'set-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left' + (b.getAttribute('data-shader') === 'shader-monocyan' ? ' col-span-2' : '');
+        document.getElementById('shaderLayer').className = `shader-layer ${cls}`;
+        document.querySelectorAll('.sh-opt').forEach(b => {
+          b.className = 'sh-opt py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-left text-slate-300';
         });
-        btn.classList.remove('bg-white/5', 'border-white/10');
-        btn.classList.add('bg-sky-500/20', 'border-sky-400/60', 'text-sky-200');
+        btn.className = 'sh-opt py-2 px-3 rounded-xl bg-[#00F0FF]/15 border border-[#00F0FF]/60 text-xs text-left text-[#00F0FF]';
       });
     });
 
-    document.querySelectorAll('.asp-opt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cls = btn.getAttribute('data-aspect');
-        const bezel = document.getElementById('displayBezel');
-        bezel.classList.remove('mode-4-3', 'mode-integer', 'mode-fill');
-        bezel.classList.add(cls);
-        document.querySelectorAll('.asp-opt').forEach(b => {
-          b.className = 'asp-opt py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-medium';
-        });
-        btn.className = 'asp-opt py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-medium';
-      });
-    });
-
+    // Volume, Scale, Opacity, 3/6-Button, Haptics, Touch Visibility
     document.getElementById('rngVol').addEventListener('input', (e) => {
       state.volume = e.target.value / 100;
       document.getElementById('valVol').textContent = `${e.target.value}%`;
+      document.getElementById('telVol').textContent = `YM2612 ${e.target.value}%`;
       postCore({ type: 'VOL', val: state.volume });
     });
 
-    document.getElementById('btnLayout3').addEventListener('click', () => {
+    document.getElementById('btnPad3').addEventListener('click', () => {
       document.getElementById('gamepadDeck').classList.remove('layout-6btn');
-      document.getElementById('xyzArcRow').classList.add('hidden');
+      document.getElementById('xyzRow').classList.add('hidden');
       document.getElementById('btnPadMode').classList.add('hidden');
-      document.getElementById('btnLayout3').className = 'py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-semibold';
-      document.getElementById('btnLayout6').className = 'py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold';
+      document.getElementById('btnPad3').className = 'py-2 rounded-xl bg-[#00F0FF]/15 border border-[#00F0FF]/60 text-[#00F0FF] text-xs font-semibold';
+      document.getElementById('btnPad6').className = 'py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold';
     });
-    document.getElementById('btnLayout6').addEventListener('click', () => {
+    document.getElementById('btnPad6').addEventListener('click', () => {
       document.getElementById('gamepadDeck').classList.add('layout-6btn');
-      document.getElementById('xyzArcRow').classList.remove('hidden');
+      document.getElementById('xyzRow').classList.remove('hidden');
       document.getElementById('btnPadMode').classList.remove('hidden');
-      document.getElementById('btnLayout6').className = 'py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-semibold';
-      document.getElementById('btnLayout3').className = 'py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold';
+      document.getElementById('btnPad6').className = 'py-2 rounded-xl bg-[#00F0FF]/15 border border-[#00F0FF]/60 text-[#00F0FF] text-xs font-semibold';
+      document.getElementById('btnPad3').className = 'py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold';
     });
 
     document.getElementById('rngScale').addEventListener('input', (e) => {
@@ -1968,8 +1952,10 @@
       document.documentElement.style.setProperty('--pad-opacity', (e.target.value / 100).toFixed(2));
     });
     document.getElementById('chkHaptic').addEventListener('change', (e) => state.haptics = e.target.checked);
-    document.getElementById('chkForceTouch').addEventListener('change', (e) => {
-      document.getElementById('gamepadDeck').classList.toggle('force-show', e.target.checked);
+    document.getElementById('chkTouchVis').addEventListener('change', (e) => {
+      const deck = document.getElementById('gamepadDeck');
+      deck.style.visibility = e.target.checked ? 'visible' : 'hidden';
+      deck.classList.toggle('force-show', e.target.checked && window.innerWidth >= 900);
     });
 
     function renderKeyMap() {
@@ -1978,8 +1964,8 @@
       Object.entries(state.keys).forEach(([act, code]) => {
         const b = document.createElement('button');
         const active = state.rebinding === act;
-        b.className = `flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition ${active ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-black/40 border-white/10 text-slate-300'}`;
-        b.innerHTML = `<span class="uppercase text-slate-400">${act}</span><span class="text-sky-300 font-semibold">${active ? 'Press...' : code}</span>`;
+        b.className = `flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition ${active ? 'bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF]' : 'bg-black/40 border-white/10 text-slate-300'}`;
+        b.innerHTML = `<span class="uppercase text-slate-400">${act}</span><span class="text-[#00F0FF] font-semibold">${active ? 'Press...' : code}</span>`;
         b.addEventListener('click', () => { state.rebinding = act; renderKeyMap(); });
         grid.appendChild(b);
       });
@@ -1990,20 +1976,18 @@
         a: 'KeyZ', b: 'KeyX', c: 'KeyC', x: 'KeyA', y: 'KeyS', z: 'KeyD',
         start: 'Enter', mode: 'ShiftRight'
       };
-      localStorage.setItem('g1_keys_v2', JSON.stringify(state.keys));
+      localStorage.setItem('g1_keys_v3', JSON.stringify(state.keys));
       renderKeyMap();
     });
 
-    // Kernel Hex Jump & Cheats
+    // Hex Jump & Cheats
     document.getElementById('btnHexJump').addEventListener('click', () => {
-      const raw = document.getElementById('hexOffsetInput').value.trim();
-      const val = parseInt(raw, 16);
+      const val = parseInt(document.getElementById('hexOffset').value.trim(), 16);
       if (!isNaN(val)) renderHexAt(val);
     });
-
     function renderCheats() {
       document.getElementById('cheatList').innerHTML = state.cheats.map(c => `
-        <div class="flex items-center justify-between px-3 py-1 rounded-xl bg-sky-500/10 border border-sky-400/25 font-mono text-[10px] text-sky-200">
+        <div class="flex items-center justify-between px-3 py-1 rounded-xl bg-[#00F0FF]/10 border border-[#00F0FF]/25 font-mono text-[10px] text-[#00F0FF]">
           <span>${c}</span><span class="text-emerald-400">ACTIVE</span>
         </div>
       `).join('');
@@ -2038,15 +2022,23 @@
       if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
     });
 
-    // Main Loop
+    // Main Loop (Standby Animation + Telemetry FPS + Timecode + Gamepad)
+    let lastTs = performance.now(), fpsSmooth = 60;
     function loop(now) {
+      const dt = now - lastTs;
+      lastTs = now;
+      if (dt > 0) fpsSmooth = fpsSmooth * 0.92 + (1000 / dt) * 0.08;
+      document.getElementById('telFps').textContent = `${fpsSmooth.toFixed(1)} FPS`;
+
       drawStandby(now);
       pollGamepad();
+
       const el = Math.floor((Date.now() - state.sessionStart) / 1000);
       const hh = String(Math.floor(el / 3600)).padStart(2, '0');
       const mm = String(Math.floor((el % 3600) / 60)).padStart(2, '0');
       const ss = String(el % 60).padStart(2, '0');
-      document.getElementById('osdTimecode').textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById('osdTime').textContent = `${hh}:${mm}:${ss}`;
+
       requestAnimationFrame(loop);
     }
 
