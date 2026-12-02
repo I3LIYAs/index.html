@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MD.emu Web — Genesis Plus GX</title>
+  <title>MD.emu</title>
   <style>
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     html, body {
@@ -17,151 +19,228 @@
       height: 100vh;
       height: 100dvh;
       background: #000;
-      color: #f2f2f2;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e5e5e5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
 
+    /* منوی کلاسیک شبیه MD.emu */
     #launcher {
       position: fixed;
       inset: 0;
+      background: #0d0d0d;
       display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .md-header {
+      height: 48px;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 17px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .md-header span {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .md-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .md-item {
+      padding: 16px 18px;
+      border-bottom: 1px solid #1f1f1f;
+      font-size: 16px;
+      color: #eaeaea;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .md-item:active {
+      background: #252525;
+    }
+
+    .md-item small {
+      color: #777;
+      font-size: 12px;
+    }
+
+    .md-item.highlight {
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    #status-bar {
+      padding: 10px 16px;
+      background: #141414;
+      border-top: 1px solid #242424;
+      font-size: 13px;
+      color: #fbbf24;
+      min-height: 38px;
+    }
+
+    /* صفحه آماده به کار تمام‌صفحه بعد از انتخاب فایل */
+    #ready-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at center, #1a1a24 0%, #050507 80%);
+      z-index: 30;
+      padding: 20px;
       text-align: center;
-      z-index: 10;
     }
 
-    .card {
-      width: 100%;
-      max-width: 400px;
-      background: rgba(18, 18, 24, 0.92);
-      border: 1px solid #2e2e3d;
-      border-radius: 14px;
-      padding: 26px 20px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    #ready-title {
+      font-size: 18px;
+      margin-bottom: 18px;
+      color: #ccc;
     }
 
-    .badge {
-      display: inline-block;
-      background: #1d2840;
-      color: #6ea8fe;
-      border: 1px solid #2f4675;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      direction: ltr;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      letter-spacing: 1px;
-      direction: ltr;
-    }
-
-    .subtitle {
-      margin: 0 0 22px;
-      font-size: 13px;
-      color: #a6a6b8;
-      line-height: 1.7;
-    }
-
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 14px 18px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 700;
+    #go-fullscreen-btn {
+      background: #1f1f1f;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
-      border: none;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-      margin-bottom: 10px;
-      text-decoration: none;
     }
 
-    .btn:active {
+    #go-fullscreen-btn:active {
+      background: #333;
       transform: scale(0.97);
     }
 
-    .btn-primary {
-      background: linear-gradient(180deg, #d91e2a, #9c0f18);
-      color: #fff;
-      border: 1px solid #ff525c;
-      box-shadow: 0 4px 18px rgba(217, 30, 42, 0.35);
-    }
-
-    .btn-auto {
-      background: linear-gradient(180deg, #1b8a4b, #115e32);
-      color: #fff;
-      border: 1px solid #3dd17c;
-      display: none;
-    }
-
-    #drop-hint {
-      margin-top: 12px;
-      padding: 12px;
-      border: 1px dashed #3a3a4d;
-      border-radius: 8px;
-      font-size: 12px;
-      color: #88889c;
-    }
-
-    #launcher.dragover #drop-hint {
-      border-color: #ff525c;
-      color: #fff;
-      background: rgba(217, 30, 42, 0.12);
-    }
-
-    #status {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #facc15;
-      min-height: 18px;
-      line-height: 1.6;
-    }
-
+    /* صفحه نمایش شبیه‌ساز */
     #stage {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      display: none;
       background: #000;
+      display: none;
     }
 
     #game {
       width: 100%;
       height: 100%;
     }
+
+    /* بازسازی دقیق ظاهر کنترلر لمسی MD.emu */
+    #md-dpad {
+      width: 138px !important;
+      height: 138px !important;
+      border-radius: 50% !important;
+      background-color: rgba(15, 15, 15, 0.42) !important;
+      background-repeat: no-repeat !important;
+      background-position: center !important;
+      background-size: 100% 100% !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Ccircle cx='70' cy='70' r='67' fill='rgba(10,10,10,0.45)' stroke='rgba(180,180,180,0.32)' stroke-width='2.5'/%3E%3Ccircle cx='70' cy='70' r='63' fill='none' stroke='rgba(0,0,0,0.65)' stroke-width='2'/%3E%3Cpath d='M54 14 H86 V54 H126 V86 H86 V126 H54 V86 H14 V54 H54 Z' fill='rgba(35,35,35,0.45)' stroke='rgba(170,170,170,0.32)' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    #md-dpad svg,
+    #md-dpad img {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #md-a,
+    #md-b,
+    #md-c {
+      width: 56px !important;
+      height: 56px !important;
+      border-radius: 50% !important;
+      background: rgba(12, 12, 12, 0.48) !important;
+      border: 2px solid rgba(175, 175, 175, 0.34) !important;
+      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+      color: rgba(215, 215, 215, 0.78) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-size: 20px !important;
+      font-weight: 400 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+    }
+
+    #md-a:active,
+    #md-b:active,
+    #md-c:active {
+      background: rgba(70, 70, 70, 0.65) !important;
+      border-color: rgba(255, 255, 255, 0.65) !important;
+    }
+
+    #md-start {
+      width: 56px !important;
+      height: 25px !important;
+      border-radius: 13px !important;
+      background: rgba(12, 12, 12, 0.48) !important;
+      border: 1.8px solid rgba(175, 175, 175, 0.34) !important;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55) !important;
+      color: rgba(215, 215, 215, 0.78) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-size: 11px !important;
+      font-weight: 400 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+    }
+
+    #md-start:active {
+      background: rgba(70, 70, 70, 0.65) !important;
+    }
   </style>
 </head>
 <body>
   <div id="launcher">
-    <div class="card">
-      <div class="badge">SEGA MEGA DRIVE / GENESIS PLUS GX</div>
-      <h1>MD.emu Web</h1>
-      <p class="subtitle">
-        شبیه‌ساز تحت وب سگا جنسیس با پشتیبانی از دسته لمسی، ذخیره سریع (Save State) و اجرای ۶۰ فریم.
-      </p>
-
-      <button id="auto-btn" class="btn btn-auto">▶ اجرای مستقیم Comix Zone</button>
-
-      <label for="rom-input" class="btn btn-primary">📂 انتخاب فایل رام (.md / .bin / .gen / .zip)</label>
-      <input type="file" id="rom-input" accept=".md,.bin,.gen,.smd,.zip" hidden />
-
-      <div id="drop-hint">در کامپیوتر می‌توانید فایل رام را مستقیم داخل همین صفحه بکشید</div>
-      <div id="status"></div>
+    <div class="md-header">
+      <div>MD.emu</div>
+      <span>Genesis Plus GX</span>
     </div>
+    <ul class="md-list">
+      <li class="md-item highlight" id="auto-item" style="display:none;">
+        <span>▶ Comix Zone (USA).md</span>
+        <small>Ready</small>
+      </li>
+      <li>
+        <label for="rom-input" class="md-item">
+          <span>Load Game (.md / .bin / .gen / .zip)</span>
+          <small>Browse</small>
+        </label>
+        <input type="file" id="rom-input" accept=".md,.bin,.gen,.smd,.zip" hidden />
+      </li>
+      <li class="md-item" id="fs-item">
+        <span>Enter Fullscreen Mode</span>
+        <small>Tap</small>
+      </li>
+    </ul>
+    <div id="status-bar">Select a Sega Genesis ROM to start.</div>
+  </div>
+
+  <div id="ready-overlay">
+    <div id="ready-title">Comix Zone</div>
+    <button id="go-fullscreen-btn">▶ Start Game (Fullscreen)</button>
   </div>
 
   <div id="stage">
@@ -170,69 +249,154 @@
 
   <script>
     const launcher = document.getElementById("launcher");
+    const readyOverlay = document.getElementById("ready-overlay");
+    const readyTitle = document.getElementById("ready-title");
+    const goBtn = document.getElementById("go-fullscreen-btn");
     const stage = document.getElementById("stage");
-    const statusEl = document.getElementById("status");
+    const statusBar = document.getElementById("status-bar");
     const romInput = document.getElementById("rom-input");
-    const autoBtn = document.getElementById("auto-btn");
+    const autoItem = document.getElementById("auto-item");
 
-    const AUTO_ROM_CANDIDATES = [
-      "./comix.md",
-      "./comix.zip",
-      "./Comix Zone (USA).md",
-      "./Comix Zone (USA).zip"
-    ];
+    let pendingRomUrl = null;
+    let pendingTitle = "Sega Genesis";
+    let booted = false;
 
-    let detectedRomUrl = null;
-    let isBooting = false;
+    async function requestFullAndLandscape() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          await el.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape").catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("fs-item").addEventListener("click", requestFullAndLandscape);
 
     async function checkHostedRom() {
       if (location.protocol === "file:") return;
-      for (const path of AUTO_ROM_CANDIDATES) {
+      for (const path of ["./comix.md", "./Comix Zone (USA).md", "./comix.zip"]) {
         try {
           const res = await fetch(encodeURI(path), { method: "HEAD", cache: "no-cache" });
           if (res.ok) {
-            detectedRomUrl = encodeURI(path);
-            autoBtn.style.display = "flex";
+            pendingRomUrl = encodeURI(path);
+            pendingTitle = "Comix Zone";
+            autoItem.style.display = "flex";
             break;
           }
         } catch (_) {}
       }
     }
 
-    function bootEmulator(romUrl, title) {
-      if (isBooting) return;
-      isBooting = true;
-      statusEl.textContent = "در حال بارگذاری هسته Genesis Plus GX...";
+    autoItem.addEventListener("click", () => {
+      if (pendingRomUrl) launchEmulator(pendingRomUrl, pendingTitle);
+    });
+
+    romInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      pendingRomUrl = URL.createObjectURL(file);
+      pendingTitle = file.name.replace(/\.[^/.]+$/, "");
+      readyTitle.textContent = pendingTitle;
+      readyOverlay.style.display = "flex";
+    });
+
+    goBtn.addEventListener("click", () => {
+      if (pendingRomUrl) launchEmulator(pendingRomUrl, pendingTitle);
+    });
+
+    function launchEmulator(romUrl, title) {
+      if (booted) return;
+      booted = true;
+      requestFullAndLandscape();
+      readyOverlay.style.display = "none";
+      statusBar.textContent = "Loading Genesis Plus GX core...";
 
       window.EJS_player = "#game";
       window.EJS_core = "segaMD";
-      window.EJS_gameName = title || "Sega Genesis Game";
+      window.EJS_gameName = title;
       window.EJS_gameUrl = romUrl;
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
       window.EJS_startOnLoaded = true;
       window.EJS_threads = false;
-      window.EJS_color = "#d91e2a";
+      window.EJS_color = "#888888";
       window.EJS_backgroundColor = "#000000";
       window.EJS_AdUrl = "";
+
       window.EJS_Buttons = {
         playPause: true,
         restart: true,
         mute: true,
-        settings: true,
+        settings: false,
         fullscreen: true,
         saveState: true,
         loadState: true,
         screenRecord: false,
-        gamepad: true,
+        gamepad: false,
         cheat: false,
-        volume: true,
-        saveSavFiles: true,
-        loadSavFiles: true,
+        volume: false,
+        saveSavFiles: false,
+        loadSavFiles: false,
         quickSave: true,
         quickLoad: true,
         screenshot: false,
         cacheManager: false
       };
+
+      window.EJS_VirtualGamepadSettings = [
+        {
+          type: "dpad",
+          id: "md-dpad",
+          location: "left",
+          left: "18px",
+          bottom: "18px",
+          joystickInput: false,
+          inputValues: [4, 5, 6, 7]
+        },
+        {
+          type: "button",
+          text: "A",
+          id: "md-a",
+          location: "right",
+          right: "152px",
+          bottom: "24px",
+          bold: false,
+          input_value: 1
+        },
+        {
+          type: "button",
+          text: "B",
+          id: "md-b",
+          location: "right",
+          right: "85px",
+          bottom: "24px",
+          bold: false,
+          input_value: 0
+        },
+        {
+          type: "button",
+          text: "C",
+          id: "md-c",
+          location: "right",
+          right: "18px",
+          bottom: "24px",
+          bold: false,
+          input_value: 8
+        },
+        {
+          type: "button",
+          text: "Start",
+          id: "md-start",
+          location: "right",
+          right: "18px",
+          bottom: "108px",
+          fontSize: "11px",
+          bold: false,
+          input_value: 3
+        }
+      ];
 
       const script = document.createElement("script");
       script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
@@ -241,45 +405,11 @@
         stage.style.display = "block";
       };
       script.onerror = () => {
-        isBooting = false;
-        statusEl.textContent = "خطا در دریافت هسته شبیه‌ساز (cdn.emulatorjs.org). فیلترشکن را تغییر دهید و دوباره تلاش کنید.";
+        booted = false;
+        statusBar.textContent = "Failed to load core. Check VPN and try again.";
       };
       document.body.appendChild(script);
     }
-
-    function handleFile(file) {
-      if (!file) return;
-      const romUrl = URL.createObjectURL(file);
-      const cleanName = file.name.replace(/\.[^/.]+$/, "");
-      bootEmulator(romUrl, cleanName);
-    }
-
-    romInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleFile(e.target.files[0]);
-      }
-    });
-
-    autoBtn.addEventListener("click", () => {
-      if (detectedRomUrl) bootEmulator(detectedRomUrl, "Comix Zone");
-    });
-
-    window.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      launcher.classList.add("dragover");
-    });
-
-    window.addEventListener("dragleave", () => {
-      launcher.classList.remove("dragover");
-    });
-
-    window.addEventListener("drop", (e) => {
-      e.preventDefault();
-      launcher.classList.remove("dragover");
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFile(e.dataTransfer.files[0]);
-      }
-    });
 
     checkHostedRom();
   </script>
