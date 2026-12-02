@@ -1,2054 +1,2019 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#040810" />
-  <title>SEGA GENESIS VAULT // MD.EMU WEB</title>
+  <meta name="theme-color" content="#05080D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GENESIS // ONE" />
+  <title>GENESIS // ONE — 16-Bit Emulator</title>
+
+  <!-- Telegram Mini App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Fonts: Inter + JetBrains Mono (paired with Apple SF Pro / SF Mono system stack) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"SF Mono"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#05080D',
+            cyanice: '#38BDF8',
+            sakura: '#FF2E93',
+            phosphor: '#34D399',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg-deep: #040810;
-      --bg-panel: rgba(9, 15, 29, 0.88);
-      --bg-tile: rgba(6, 11, 22, 0.9);
-      --sega-blue: #0095ff;
-      --hacker-cyan: #22e3ff;
-      --hacker-teal: #14b8a6;
-      --arcade-red: #ff1e42;
-      --pixel-gold: #ffd400;
-      --pixel-green: #34d399;
-      --border-dim: #1e3557;
-      --text-main: #edf6ff;
-      --text-muted: #7fa2c9;
-      --pixel-font: "Press Start 2P", "Courier New", Courier, monospace;
-      --mono-font: "JetBrains Mono", "Courier New", monospace;
-      --tg-top-offset: env(safe-area-inset-top, 0px);
-      --tg-bottom-offset: env(safe-area-inset-bottom, 0px);
-      --tg-left-offset: env(safe-area-inset-left, 0px);
-      --tg-right-offset: env(safe-area-inset-right, 0px);
-      --pad-opacity: 0.72;
+      --bg-void: #05080D;
+      --glass-bg: rgba(10, 15, 24, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --cyan: #38BDF8;
+      --sakura: #FF2E93;
+      --phosphor: #34D399;
+      --touch-opacity: 0.52;
+      --touch-scale: 1;
+      --scanline-alpha: 0.32;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100vh;
       height: 100dvh;
-      background: #000;
-      color: var(--text-main);
-      font-family: var(--pixel-font);
       overflow: hidden;
-    }
-
-    /* ==================== HACKER CODE RAIN CANVAS ==================== */
-    #code-rain {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 50% 25%, #071926 0%, #03070d 72%, #010306 100%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* ==================== RETRO SEGA CLASSICS LAUNCHER ==================== */
-    #launcher {
-      position: fixed;
-      inset: 0;
-      overflow-y: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: calc(var(--tg-top-offset) + 14px) 14px calc(var(--tg-bottom-offset) + 18px);
-      z-index: 20;
-    }
-
-    #launcher::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.72) 100%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.2) 0px,
-          rgba(0, 0, 0, 0.2) 1px,
-          transparent 1px,
-          transparent 3px
-        );
-      z-index: 1;
-    }
-
-    .console-shell {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 510px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 3px solid var(--sega-blue);
-      box-shadow:
-        0 0 0 3px #02050a,
-        0 0 34px rgba(0, 149, 255, 0.3),
-        inset 0 0 28px rgba(0, 0, 0, 0.72);
-      padding: 18px 16px 16px;
-      text-align: center;
-      margin: auto 0;
-    }
-
-    .top-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--border-dim);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      font-size: 7.5px;
-      color: var(--hacker-cyan);
-      letter-spacing: 0.4px;
-      gap: 8px;
-    }
-
-    .led {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background: #22ff66;
-      box-shadow: 0 0 8px #22ff66;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    .hw-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hw-chip {
-      padding: 3px 6px;
-      background: rgba(0, 149, 255, 0.14);
-      border: 1px solid rgba(34, 227, 255, 0.35);
-      color: var(--hacker-cyan);
-      font-size: 7px;
-    }
-
-    .hw-chip.pad-connected {
-      background: rgba(52, 211, 153, 0.16);
-      border-color: var(--pixel-green);
-      color: var(--pixel-green);
-    }
-
-    .hero-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-
-    .cart-icon {
-      width: 62px;
-      height: 48px;
-      flex-shrink: 0;
-      image-rendering: pixelated;
-      filter: drop-shadow(0 0 10px rgba(0, 149, 255, 0.45));
-    }
-
-    .hero-text {
-      text-align: left;
-    }
-
-    .brand-title {
-      margin: 0 0 6px;
-      font-size: 18px;
-      line-height: 1.25;
-      color: #fff;
-      text-shadow: 2px 2px 0 var(--sega-blue), 4px 4px 0 #071936;
-      letter-spacing: 1px;
-    }
-
-    .brand-sub {
-      margin: 0;
-      font-size: 7.5px;
-      line-height: 1.6;
-      color: var(--pixel-gold);
-    }
-
-    /* Cartridge Slot Box */
-    .slot-box {
-      background: rgba(4, 8, 17, 0.88);
-      border: 2px dashed var(--border-dim);
-      padding: 14px 12px;
-      margin-bottom: 12px;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    #launcher.dragover .slot-box {
-      border-color: var(--hacker-cyan);
-      background: rgba(34, 227, 255, 0.1);
-    }
-
-    .slot-label {
-      font-family: var(--mono-font);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 11px;
-      letter-spacing: 0.5px;
-    }
-
-    .loaded-rom-name {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 8px;
-      background: rgba(34, 227, 255, 0.1);
-      border: 2px solid var(--hacker-cyan);
-      color: var(--hacker-cyan);
-      font-size: 8.5px;
-      line-height: 1.6;
-      word-break: break-word;
-    }
-
-    .px-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 13px 12px;
-      font-family: var(--pixel-font);
-      font-size: 10px;
-      line-height: 1.4;
-      color: #fff;
-      border: 0;
-      cursor: pointer;
-      text-transform: uppercase;
-      position: relative;
-      transition: transform 0.08s ease, filter 0.12s ease;
-    }
-
-    .px-btn:hover {
-      filter: brightness(1.08);
-    }
-
-    .px-btn:active {
-      transform: translateY(3px);
-    }
-
-    .px-btn-blue {
-      background: linear-gradient(180deg, #0080e6, #0059b3);
-      box-shadow:
-        inset -3px -3px 0 #003570,
-        inset 3px 3px 0 #5cc2ff,
-        0 4px 0 #001c3d;
-    }
-
-    .px-btn-red {
-      background: linear-gradient(180deg, #ff2449, #c40e2e);
-      box-shadow:
-        inset -3px -3px 0 #7a0016,
-        inset 3px 3px 0 #ff7e94,
-        0 4px 0 #42000c;
-      margin-top: 10px;
-      display: none;
-      animation: pulseGlow 1.5s infinite;
-    }
-
-    .px-btn-gold {
-      background: linear-gradient(180deg, #d99b00, #a67200);
-      box-shadow:
-        inset -3px -3px 0 #664500,
-        inset 3px 3px 0 #ffe46b,
-        0 4px 0 #382500;
-      margin-bottom: 10px;
-      display: none;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.18); }
-    }
-
-    /* SEGA Classics Cartridge Shelf */
-    #vault-section {
-      display: none;
-      margin-bottom: 12px;
-      text-align: left;
-    }
-
-    .vault-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 7.5px;
-      color: var(--pixel-gold);
-      margin-bottom: 8px;
-      padding: 0 2px;
-    }
-
-    #vault-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 132px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .cart-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(8, 16, 32, 0.92);
-      border: 2px solid var(--border-dim);
-      border-left: 5px solid var(--sega-blue);
-      padding: 8px 10px;
-      cursor: pointer;
-      transition: border-color 0.12s ease, background 0.12s ease;
-    }
-
-    .cart-card:hover,
-    .cart-card:active {
-      border-color: var(--hacker-cyan);
-      background: rgba(14, 28, 52, 0.95);
-    }
-
-    .cart-card-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .cart-card-title {
-      font-size: 8px;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 4px;
-    }
-
-    .cart-card-meta {
-      font-family: var(--mono-font);
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .cart-del-btn {
-      background: rgba(255, 30, 66, 0.15);
-      border: 1px solid rgba(255, 30, 66, 0.45);
-      color: #ff7a90;
-      font-family: var(--mono-font);
-      font-size: 12px;
-      width: 26px;
-      height: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .cart-del-btn:hover {
-      background: rgba(255, 30, 66, 0.35);
-      color: #fff;
-    }
-
-    /* Options Grid */
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .opt-tile {
-      background: var(--bg-tile);
-      border: 2px solid var(--border-dim);
-      padding: 9px 6px;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color 0.12s ease;
-    }
-
-    .opt-tile:hover,
-    .opt-tile:active {
-      border-color: var(--hacker-cyan);
-    }
-
-    .opt-key {
-      display: block;
-      font-size: 6.5px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .opt-val {
-      display: block;
-      font-size: 7.5px;
-      color: var(--pixel-gold);
-      line-height: 1.4;
-    }
-
-    #status-line {
-      min-height: 16px;
-      font-size: 7.5px;
-      line-height: 1.6;
-      color: var(--pixel-green);
-      margin-top: 4px;
-    }
-
-    .footer-note {
-      margin-top: 10px;
-      padding-top: 9px;
-      border-top: 2px solid var(--border-dim);
-      font-family: var(--mono-font);
-      font-size: 10.5px;
-      line-height: 1.6;
-      color: var(--text-muted);
-    }
-
-    /* ==================== EMULATOR STAGE ==================== */
-    #stage {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      display: none;
-      z-index: 10;
-    }
-
-    #game {
-      width: 100%;
-      height: 100%;
-    }
-
-    #game canvas {
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    .ejs_virtualGamepad_parent,
-    .ejs_menu_bar,
-    .ejs_context_menu {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
-    /* CRT Filters (Classics Collection Style) */
-    #crt-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 15;
-      display: none;
-    }
-
-    #crt-layer.crt-scan {
-      display: block;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.28) 0px,
-        rgba(0, 0, 0, 0.28) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-    }
-
-    #crt-layer.crt-arcade {
-      display: block;
-      background:
-        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.62) 100%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.34) 0px,
-          rgba(0, 0, 0, 0.34) 1px,
-          rgba(0, 220, 255, 0.03) 1px,
-          transparent 3px
-        );
-      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.78);
-    }
-
-    /* ==================== GAME OVERLAY (PC + MOBILE) ==================== */
-    #game-hud {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      pointer-events: none;
-      display: none;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    #menu-toggle {
-      position: fixed;
-      top: calc(var(--tg-top-offset) + 10px);
-      right: calc(var(--tg-right-offset) + 12px);
-      height: 30px;
-      padding: 0 10px;
-      border-radius: 6px;
-      background: rgba(10, 16, 28, 0.56);
-      border: 1.5px solid rgba(34, 227, 255, 0.42);
-      color: rgba(235, 246, 255, 0.9);
-      font-family: var(--pixel-font);
-      font-size: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      pointer-events: auto;
-      cursor: pointer;
+      background-color: var(--bg-void);
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
       touch-action: manipulation;
     }
 
-    #menu-toggle:hover,
-    #menu-toggle:active {
-      background: rgba(0, 149, 255, 0.45);
-      border-color: var(--hacker-cyan);
-    }
+    /* Custom Scrollbars inside Sheets */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.5); }
 
-    /* PC Auto-fade Keybind Hint */
-    #pc-hint {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      background: rgba(6, 12, 24, 0.85);
-      border: 1px solid rgba(34, 227, 255, 0.4);
-      color: #cfe9ff;
-      font-family: var(--mono-font);
-      font-size: 11px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    #pc-hint.visible {
-      opacity: 1;
-    }
-
-    /* ==================== AUTHENTIC MD.EMU TOUCH CONTROLS ==================== */
-    #touch-controls {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: var(--pad-opacity);
-      transition: opacity 0.15s ease;
-    }
-
-    #touch-controls.hidden-pad {
-      display: none !important;
-    }
-
-    #md-dpad {
-      position: fixed;
-      left: calc(var(--tg-left-offset) + 20px);
-      bottom: calc(var(--tg-bottom-offset) + 22px);
-      width: 142px;
-      height: 142px;
-      border-radius: 50%;
-      pointer-events: auto;
-      touch-action: none;
-      background: radial-gradient(circle, rgba(25, 25, 25, 0.45) 0%, rgba(10, 10, 10, 0.65) 100%);
-      border: 2.5px solid rgba(185, 195, 210, 0.42);
+    /* Apple Frosted Glass Surface */
+    .glass-surface {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid var(--glass-border);
       box-shadow:
-        inset 0 0 0 3px rgba(0, 0, 0, 0.62),
-        0 4px 14px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+        0 24px 48px -12px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .dpad-svg {
+    .glass-pill {
+      background: rgba(10, 15, 24, 0.68);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* =====================================================================
+       VIEWPORT & HARDWARE-ACCELERATED SHADERS
+       ===================================================================== */
+    #stageWrapper {
+      position: relative;
       width: 100%;
       height: 100%;
-      pointer-events: none;
-    }
-
-    .dpad-arm {
-      fill: rgba(50, 55, 65, 0.48);
-      stroke: rgba(190, 200, 215, 0.38);
-      stroke-width: 1.8;
-      transition: fill 0.05s ease;
-    }
-
-    .dpad-arm.active {
-      fill: rgba(34, 227, 255, 0.45);
-    }
-
-    #md-right-pad {
-      position: fixed;
-      right: calc(var(--tg-right-offset) + 18px);
-      bottom: calc(var(--tg-bottom-offset) + 24px);
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 14px;
-      pointer-events: none;
-    }
-
-    .btn-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      pointer-events: none;
-    }
-
-    #row-xyz {
-      display: none;
-    }
-
-    #touch-controls.mode-6btn #row-xyz {
-      display: flex;
-    }
-
-    .md-pill-btn {
-      width: 58px;
-      height: 26px;
-      border-radius: 13px;
-      background: rgba(12, 14, 18, 0.56);
-      border: 1.8px solid rgba(185, 195, 210, 0.44);
-      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.58);
-      color: rgba(225, 235, 245, 0.88);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.3px;
-      display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: auto;
-      touch-action: none;
-      margin-bottom: 8px;
+      background: #05080D;
+      overflow: hidden;
     }
 
-    .md-circle-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: rgba(12, 14, 18, 0.56);
-      border: 2px solid rgba(185, 195, 210, 0.44);
+    #viewportFrame {
+      position: relative;
+      background: #020408;
+      overflow: hidden;
+      transition: box-shadow 0.4s ease, border-radius 0.3s ease;
+    }
+
+    #viewportFrame.ambient-glow {
       box-shadow:
-        inset 0 0 0 3px rgba(0, 0, 0, 0.6),
-        0 2px 8px rgba(0, 0, 0, 0.4);
-      color: rgba(230, 240, 250, 0.9);
-      font-size: 21px;
-      font-weight: 400;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: auto;
+        0 0 80px -20px rgba(255, 46, 147, 0.28),
+        0 0 110px -25px rgba(56, 189, 248, 0.24);
+    }
+
+    /* Aspect Ratio Modes */
+    .aspect-4-3 { aspect-ratio: 4 / 3; }
+    .aspect-1-1 { aspect-ratio: 1 / 1; }
+    .aspect-fill { width: 100% !important; height: 100% !important; aspect-ratio: auto !important; }
+
+    /* CRT & Visual Filter Overlays (pointer-events: none) */
+    .shader-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .shader-pure {
+      background: none;
+    }
+
+    .shader-pvm {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, var(--scanline-alpha)) 0px,
+          rgba(0, 0, 0, var(--scanline-alpha)) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 0, 0, 0.04) 0px,
+          rgba(0, 255, 0, 0.04) 1px,
+          rgba(0, 140, 255, 0.04) 2px,
+          transparent 3px
+        );
+    }
+
+    .shader-crt90s {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, calc(var(--scanline-alpha) + 0.12)) 0px,
+          rgba(0, 0, 0, calc(var(--scanline-alpha) + 0.12)) 2px,
+          rgba(255, 255, 255, 0.025) 2px,
+          rgba(255, 255, 255, 0.025) 4px
+        );
+    }
+
+    .shader-vhs {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, var(--scanline-alpha)) 0px,
+          rgba(0, 0, 0, var(--scanline-alpha)) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(90deg, rgba(255, 46, 147, 0.07), transparent 14%, transparent 86%, rgba(56, 189, 248, 0.07));
+      box-shadow: inset 2px 0 12px rgba(255, 46, 147, 0.16), inset -2px 0 12px rgba(56, 189, 248, 0.16);
+    }
+
+    .shader-nomad {
+      background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 4px);
+    }
+
+    .vignette-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 21;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.72);
+      transition: opacity 0.25s ease;
+    }
+
+    /* =====================================================================
+       APPLE FROSTED-GLASS MULTI-TOUCH CONTROLLER
+       ===================================================================== */
+    .touch-controls-root {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: var(--touch-opacity);
+      transition: opacity 0.2s ease;
+    }
+
+    .apple-dpad {
+      position: relative;
+      width: calc(136px * var(--touch-scale));
+      height: calc(136px * var(--touch-scale));
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.45) 70%, rgba(5, 8, 13, 0.65));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.18);
       touch-action: none;
     }
 
-    .md-circle-btn.pressed,
-    .md-pill-btn.pressed {
-      background: rgba(0, 149, 255, 0.65);
-      border-color: var(--hacker-cyan);
-      color: #fff;
-      transform: scale(0.94);
-    }
-
-    @media (orientation: portrait) and (max-width: 500px) {
-      .hero-row {
-        flex-direction: column;
-        gap: 8px;
-      }
-      .hero-text {
-        text-align: center;
-      }
-      .brand-title {
-        font-size: 17px;
-      }
-      #md-dpad {
-        width: 126px;
-        height: 126px;
-        left: calc(var(--tg-left-offset) + 14px);
-        bottom: calc(var(--tg-bottom-offset) + 22px);
-      }
-      #md-right-pad {
-        right: calc(var(--tg-right-offset) + 12px);
-        bottom: calc(var(--tg-bottom-offset) + 24px);
-        gap: 10px;
-      }
-      .btn-row {
-        gap: 8px;
-      }
-      .md-circle-btn {
-        width: 50px;
-        height: 50px;
-        font-size: 18px;
-      }
-      .md-pill-btn {
-        width: 50px;
-        height: 24px;
-        font-size: 10px;
-        margin-bottom: 4px;
-      }
-    }
-
-    /* ==================== SYSTEM MENU MODAL ==================== */
-    #quick-menu {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 14, 0.82);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      font-family: var(--pixel-font);
-    }
-
-    .qm-card {
-      width: 100%;
-      max-width: 370px;
-      max-height: 92dvh;
-      overflow-y: auto;
-      background: #0a1222;
-      border: 3px solid var(--sega-blue);
-      box-shadow: 0 0 28px rgba(0, 149, 255, 0.35);
-      padding: 14px;
-    }
-
-    .qm-title {
-      font-size: 10px;
-      color: var(--hacker-cyan);
-      text-align: center;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 2px solid var(--border-dim);
-    }
-
-    .slot-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .slot-tab {
-      background: #0e1a30;
-      border: 2px solid var(--border-dim);
-      color: var(--text-muted);
-      font-family: var(--pixel-font);
-      font-size: 7.5px;
-      padding: 8px 4px;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .slot-tab.active {
-      border-color: var(--hacker-cyan);
-      color: var(--hacker-cyan);
-      background: rgba(34, 227, 255, 0.12);
-    }
-
-    .slot-tab small {
-      display: block;
-      margin-top: 4px;
-      font-size: 6px;
-      color: var(--pixel-gold);
-    }
-
-    .qm-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .qm-btn {
-      width: 100%;
-      background: #12203b;
-      color: #fff;
-      border: 2px solid var(--border-dim);
-      padding: 10px 10px;
-      margin-bottom: 7px;
-      font-family: var(--pixel-font);
-      font-size: 8.5px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .qm-grid-2 .qm-btn {
-      margin-bottom: 0;
-      justify-content: center;
-      font-size: 8px;
-    }
-
-    .qm-btn:hover,
-    .qm-btn:active {
-      border-color: var(--hacker-cyan);
-      background: #1b2f57;
-    }
-
-    .qm-btn.danger {
-      border-color: #7a1c2d;
-      color: #ff7a90;
-    }
-
-    .qm-keys {
-      margin-top: 4px;
-      padding: 8px;
-      background: #060b16;
-      border: 1px solid var(--border-dim);
-      font-family: var(--mono-font);
-      font-size: 10.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    #toast {
-      position: fixed;
-      top: calc(var(--tg-top-offset) + 46px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(6, 13, 26, 0.94);
-      border: 2px solid var(--hacker-cyan);
-      color: var(--hacker-cyan);
-      font-family: var(--pixel-font);
-      font-size: 8.5px;
-      padding: 8px 14px;
-      z-index: 50;
-      display: none;
+    .apple-dpad-cross-v, .apple-dpad-cross-h {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
       pointer-events: none;
-      white-space: nowrap;
+    }
+    .apple-dpad-cross-v { width: 32%; height: 78%; left: 34%; top: 11%; }
+    .apple-dpad-cross-h { width: 78%; height: 32%; left: 11%; top: 34%; }
+
+    .apple-dpad-thumb {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.85), rgba(56, 189, 248, 0));
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.08s ease;
+    }
+
+    .apple-btn {
+      width: calc(54px * var(--touch-scale));
+      height: calc(54px * var(--touch-scale));
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.48) 72%, rgba(5, 8, 13, 0.7));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      color: rgba(248, 250, 252, 0.85);
+      font-weight: 600;
+      font-size: calc(16px * var(--touch-scale));
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.05s ease, border-color 0.05s ease, box-shadow 0.05s ease, color 0.05s ease;
+      touch-action: none;
+    }
+    .apple-btn.xyz-btn {
+      width: calc(40px * var(--touch-scale));
+      height: calc(40px * var(--touch-scale));
+      font-size: calc(12px * var(--touch-scale));
+    }
+    .apple-btn.active {
+      transform: scale(0.9);
+      border-color: rgba(56, 189, 248, 0.9);
+      color: #38BDF8;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .apple-pill-ctrl {
+      padding: calc(6px * var(--touch-scale)) calc(18px * var(--touch-scale));
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: rgba(248, 250, 252, 0.82);
+      font-size: calc(11px * var(--touch-scale));
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      touch-action: none;
+      transition: transform 0.05s ease, border-color 0.05s ease, color 0.05s ease;
+    }
+    .apple-pill-ctrl.active {
+      transform: scale(0.92);
+      border-color: #FF2E93;
+      color: #FF75C3;
+      box-shadow: 0 0 16px rgba(255, 46, 147, 0.5);
+    }
+
+    /* Portrait vs Landscape Adaptive Layout */
+    @media (orientation: landscape) {
+      #viewportContainer {
+        height: 100dvh;
+        width: 100vw;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #viewportFrame {
+        height: 100dvh;
+        max-width: 100vw;
+        border-radius: 0;
+      }
+      #touchOverlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 30;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: calc(16px + var(--safe-top)) calc(22px + var(--safe-right)) calc(22px + var(--safe-bottom)) calc(22px + var(--safe-left));
+      }
+      #touchOverlay .touch-interactive {
+        pointer-events: auto;
+      }
+      #portraitDeckSpacer {
+        display: none;
+      }
+    }
+
+    @media (orientation: portrait) {
+      #stageWrapper {
+        justify-content: flex-start;
+        padding-top: calc(56px + var(--safe-top));
+        padding-bottom: var(--safe-bottom);
+      }
+      #viewportContainer {
+        width: 100%;
+        padding: 0 10px;
+        display: flex;
+        justify-content: center;
+      }
+      #viewportFrame {
+        width: 100%;
+        max-width: 640px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      #touchOverlay {
+        flex: 1;
+        width: 100%;
+        max-width: 640px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px calc(18px + var(--safe-bottom)) 20px;
+      }
+    }
+
+    /* Slide-over / Bottom Sheet Animation */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+    @media (min-width: 768px) {
+      .sheet-panel {
+        transform: translateX(100%);
+      }
+      .sheet-backdrop.open .sheet-panel {
+        transform: translateX(0);
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== ANIMATED HACKER CODE RAIN ==================== -->
-  <canvas id="code-rain"></canvas>
+  <!-- Hidden File Input for Legal User Cartridges -->
+  <input id="romInput" type="file" accept=".md,.bin,.gen,.smd,.68k,.zip" class="hidden" />
 
-  <!-- ==================== SEGA CLASSICS RETRO LAUNCHER ==================== -->
-  <div id="launcher">
-    <div class="console-shell">
-      <div class="top-strip">
-        <span><span class="led"></span>M68K // ONLINE</span>
-        <div class="hw-badges">
-          <span class="hw-chip" id="device-chip">MOBILE</span>
-          <span class="hw-chip" id="gamepad-chip" style="display:none;">GAMEPAD</span>
+  <!-- Full-Window Drag & Drop Glass Overlay -->
+  <div id="dragOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#05080D]/85 backdrop-blur-xl p-6 pointer-events-none">
+    <div class="glass-surface rounded-3xl p-10 max-w-md w-full text-center border-2 border-dashed border-sky-400/70">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+      </div>
+      <h2 class="text-lg font-semibold tracking-tight text-white mb-1">Insert Sega Genesis Cartridge</h2>
+      <p class="text-xs font-mono text-slate-400">.MD • .BIN • .GEN • .SMD • .68K • .ZIP</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FLOATING APPLE-STYLE PILL HUD (TOP)
+       ===================================================================== -->
+  <header id="topHud" class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-3 sm:px-5 pointer-events-none" style="padding-top: calc(10px + var(--safe-top));">
+    <!-- Left Pill: Brand / Active Cartridge + Telemetry -->
+    <div class="glass-pill pointer-events-auto rounded-full px-3.5 py-1.5 flex items-center gap-2.5 max-w-[58vw] sm:max-w-md">
+      <span id="hudStatusDot" class="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_8px_#FF2E93] shrink-0"></span>
+      <div class="min-w-0">
+        <div id="hudTitle" class="text-xs font-semibold tracking-tight text-white truncate">GENESIS // ONE</div>
+      </div>
+      <span class="hidden sm:inline-block w-[1px] h-3 bg-white/15"></span>
+      <span id="hudFpsPill" class="hidden sm:inline font-mono text-[10px] text-emerald-400 font-medium shrink-0">60Hz NTSC</span>
+    </div>
+
+    <!-- Right Pill: Quick Actions -->
+    <div class="glass-pill pointer-events-auto rounded-full p-1 flex items-center gap-0.5 sm:gap-1">
+      <!-- Pause / Resume -->
+      <button id="btnHudPause" class="p-1.5 rounded-full hover:bg-white/10 text-slate-200 transition disabled:opacity-35" title="Pause / Resume" disabled>
+        <svg id="iconPause" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/></svg>
+        <svg id="iconPlay" class="w-4 h-4 hidden text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+
+      <!-- Quick Save -->
+      <button id="btnHudQuickSave" class="p-1.5 rounded-full hover:bg-white/10 text-slate-200 transition disabled:opacity-35" title="Quick Save (Slot 1)" disabled>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+      </button>
+
+      <!-- Quick Load -->
+      <button id="btnHudQuickLoad" class="p-1.5 rounded-full hover:bg-white/10 text-slate-200 transition disabled:opacity-35" title="Quick Load (Slot 1)" disabled>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>
+      </button>
+
+      <!-- Fast Forward (1x / 2x / 3x) -->
+      <button id="btnHudFF" class="px-2 py-1 rounded-full hover:bg-white/10 text-[10px] font-mono font-semibold text-slate-300 transition disabled:opacity-35" title="Fast Forward" disabled>
+        1x
+      </button>
+
+      <!-- Kernel Inspector -->
+      <button id="btnHudInspector" class="p-1.5 rounded-full hover:bg-white/10 text-sky-400 transition" title="Kernel & Cartridge Inspector">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/></svg>
+      </button>
+
+      <!-- Fullscreen -->
+      <button id="btnHudFullscreen" class="p-1.5 rounded-full hover:bg-white/10 text-slate-200 transition" title="Fullscreen">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+      </button>
+
+      <!-- Control Center (•••) -->
+      <button id="btnControlCenter" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition flex items-center gap-1" title="Control Center">
+        <span>•••</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN STAGE: VIEWPORT + AMBIENT STANDBY + ISOLATED WASM CORE + TOUCH
+       ===================================================================== -->
+  <main id="stageWrapper">
+    <div id="viewportContainer">
+      <div id="viewportFrame" class="aspect-4-3 ambient-glow">
+        <!-- Ambient Japanese Synthwave Standby Canvas (Zero Games — Pure Aesthetic Shell) -->
+        <canvas id="standbyCanvas" width="640" height="480" class="w-full h-full block"></canvas>
+
+        <!-- Isolated Genesis Plus GX WASM Runtime Container -->
+        <div id="coreMount" class="absolute inset-0 hidden bg-black z-10"></div>
+
+        <!-- Subtle VHS OSD Overlay (Top-Left & Top-Right) -->
+        <div id="vhsOsd" class="absolute inset-x-0 top-0 z-25 flex items-start justify-between p-3.5 sm:p-5 pointer-events-none font-mono text-[10px] sm:text-xs tracking-wider">
+          <div class="flex flex-col gap-0.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            <span class="text-emerald-400 font-semibold">ビデオ 1</span>
+            <span id="osdPlayState" class="text-slate-200/90 font-semibold">STANDBY ◼</span>
+          </div>
+          <div class="flex items-start gap-2.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            <div class="text-right">
+              <div class="text-slate-200/90 font-semibold">STEREO</div>
+              <div id="osdTimecode" class="text-sky-300/90 text-[10px]">00:00:00</div>
+            </div>
+            <!-- Minimalist Vertical Emblem -->
+            <div class="hidden sm:flex flex-col items-center px-1 py-1 border border-pink-500/40 rounded text-[8px] leading-tight text-pink-400/80 bg-black/30">
+              <span>波</span>
+              <span>16</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Apple Glass Cartridge Slot Card (Visible only in Standby) -->
+        <div id="standbyCard" class="absolute inset-0 z-25 flex items-center justify-center p-4">
+          <div class="glass-surface rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center transition-all duration-300">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono text-sky-300 mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              MC68000 • GENESIS PLUS GX
+            </div>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white mb-1.5">Insert Cartridge</h1>
+            <p class="text-xs text-slate-400 leading-relaxed mb-5">
+              Drop <span class="font-mono text-slate-300">.md, .bin, .gen, .smd,</span> or <span class="font-mono text-slate-300">.zip</span>.<br/>
+              Pure emulator shell. Zero bundled games.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+              <button id="btnSelectRom" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FF2E93] to-[#FF5CA8] hover:brightness-110 active:scale-95 text-white text-xs font-semibold shadow-[0_8px_24px_rgba(255,46,147,0.4)] transition">
+                Select ROM File
+              </button>
+              <button id="btnOpenVaultQuick" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-slate-100 text-xs font-semibold border border-white/10 transition flex items-center justify-center gap-1.5">
+                <span>Vault</span>
+                <span id="vaultQuickCount" class="px-1.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300 font-mono text-[10px]">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Loading / Diagnostics Overlay -->
+        <div id="coreLoader" class="absolute inset-0 z-30 hidden flex-col items-center justify-center bg-[#05080D]/90 backdrop-blur-xl p-6 text-center">
+          <div class="w-10 h-10 rounded-full border-2 border-white/15 border-t-sky-400 animate-spin mb-4"></div>
+          <h3 id="loaderTitle" class="text-sm font-semibold tracking-tight text-white mb-1">Mounting Cartridge</h3>
+          <p id="loaderSubtitle" class="text-xs text-slate-400 max-w-xs mb-4">Initializing Genesis Plus GX WebAssembly runtime...</p>
+          <div id="loaderActions" class="hidden items-center gap-2">
+            <button id="btnRetryCdn" class="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-semibold transition">Switch CDN Mirror</button>
+            <button id="btnEjectOnErr" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition">Eject Cartridge</button>
+          </div>
+        </div>
+
+        <!-- Hardware-Accelerated Display Shader & Vignette -->
+        <div id="shaderLayer" class="shader-layer shader-pvm"></div>
+        <div id="vignetteLayer" class="vignette-layer"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         APPLE FROSTED-GLASS MULTI-TOUCH CONTROLLER OVERLAY / DECK
+         ===================================================================== -->
+    <div id="touchOverlay" class="touch-controls-root hidden">
+      <!-- Left: 8-Way Floating D-Pad -->
+      <div class="touch-interactive flex flex-col items-center">
+        <div id="dpadDisc" class="apple-dpad">
+          <div class="apple-dpad-cross-v"></div>
+          <div class="apple-dpad-cross-h"></div>
+          <div id="dpadThumb" class="apple-dpad-thumb"></div>
         </div>
       </div>
 
-      <div class="hero-row">
-        <svg class="cart-icon" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true">
-          <rect x="2" y="1" width="30" height="24" fill="#182238" />
-          <rect x="3" y="0" width="28" height="2" fill="#3a527a" />
-          <rect x="2" y="1" width="2" height="24" fill="#3a527a" />
-          <rect x="30" y="1" width="2" height="24" fill="#090d17" />
-          <rect x="2" y="23" width="30" height="2" fill="#090d17" />
-          <rect x="6" y="4" width="22" height="12" fill="#0095ff" />
-          <rect x="7" y="5" width="20" height="4" fill="#ff1e42" />
-          <rect x="9" y="11" width="16" height="2" fill="#ffd400" />
-          <rect x="7" y="18" width="20" height="4" fill="#070a12" />
-          <rect x="9" y="19" width="2" height="3" fill="#ffd400" />
-          <rect x="13" y="19" width="2" height="3" fill="#ffd400" />
-          <rect x="17" y="19" width="2" height="3" fill="#ffd400" />
-          <rect x="21" y="19" width="2" height="3" fill="#ffd400" />
-        </svg>
-        <div class="hero-text">
-          <h1 class="brand-title">MD.EMU WEB</h1>
-          <p class="brand-sub">SEGA GENESIS CLASSICS VAULT</p>
+      <!-- Right: START/MODE Pill + Curved A/B/C (+ Optional X/Y/Z) -->
+      <div class="touch-interactive flex flex-col items-end gap-3">
+        <!-- Floating Start / Mode Pills -->
+        <div class="flex items-center gap-2 mb-1">
+          <button id="btnTouchMode" class="apple-pill-ctrl hidden" data-pad="mode">Mode</button>
+          <button class="apple-pill-ctrl" data-pad="start">Start</button>
+        </div>
+
+        <!-- Optional 6-Button Upper Row (X / Y / Z) -->
+        <div id="touchXyzRow" class="hidden items-center gap-2.5 pr-1">
+          <button class="apple-btn xyz-btn translate-y-1.5" data-pad="x">X</button>
+          <button class="apple-btn xyz-btn" data-pad="y">Y</button>
+          <button class="apple-btn xyz-btn -translate-y-1.5" data-pad="z">Z</button>
+        </div>
+
+        <!-- Classic 3-Button Arc (A / B / C) -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <button class="apple-btn translate-y-2" data-pad="a">A</button>
+          <button class="apple-btn" data-pad="b">B</button>
+          <button class="apple-btn -translate-y-2" data-pad="c">C</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       APPLE CONTROL CENTER SHEET (SLIDE-OVER ON DESKTOP / BOTTOM SHEET ON MOBILE)
+       ===================================================================== -->
+  <div id="controlSheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end md:items-stretch md:justify-end">
+    <div class="sheet-panel glass-surface w-full md:w-[440px] max-h-[86dvh] md:max-h-full rounded-t-3xl md:rounded-t-none md:rounded-l-3xl flex flex-col overflow-hidden" style="padding-bottom: var(--safe-bottom);">
+      <!-- Sheet Header -->
+      <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-base font-semibold tracking-tight text-white">Control Center</h2>
+          <p class="text-[11px] text-slate-400">GENESIS // ONE • Pro 16-Bit Workstation</p>
+        </div>
+        <button id="btnCloseSheet" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 text-xs font-bold transition">✕</button>
+      </div>
+
+      <!-- Segmented Navigation Bar -->
+      <div class="px-4 py-2.5 border-b border-white/10 shrink-0 overflow-x-auto">
+        <div class="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-black/40 border border-white/5 min-w-[360px]">
+          <button data-sheet-tab="vault" class="sheet-tab-btn py-1.5 rounded-xl text-[11px] font-semibold bg-white/15 text-white transition">Vault</button>
+          <button data-sheet-tab="states" class="sheet-tab-btn py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white transition">States</button>
+          <button data-sheet-tab="display" class="sheet-tab-btn py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white transition">Display</button>
+          <button data-sheet-tab="controls" class="sheet-tab-btn py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white transition">Controls</button>
+          <button data-sheet-tab="kernel" class="sheet-tab-btn py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-white transition">Kernel</button>
         </div>
       </div>
 
-      <button id="hosted-rom-btn" class="px-btn px-btn-gold">▶ PLAY COMIX ZONE</button>
+      <!-- Sheet Scrollable Content -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
 
-      <div class="slot-box">
-        <div class="slot-label">FORMATS: .MD &bull; .BIN &bull; .GEN &bull; .SMD &bull; .ZIP</div>
-        <div id="loaded-rom-name" class="loaded-rom-name"></div>
+        <!-- TAB 1: PRIVATE CARTRIDGE VAULT -->
+        <section id="sheet-vault" class="sheet-section space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <button id="btnVaultImport" class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#FF2E93] to-[#FF5CA8] hover:brightness-110 text-white text-xs font-semibold shadow-lg transition">
+              + Import ROM File
+            </button>
+            <button id="btnVaultEject" class="py-2.5 px-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition disabled:opacity-35" disabled>
+              Eject
+            </button>
+            <button id="btnVaultReset" class="py-2.5 px-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition disabled:opacity-35" disabled>
+              Reset
+            </button>
+          </div>
 
-        <label for="rom-input" class="px-btn px-btn-blue">INSERT ROM CARTRIDGE</label>
-        <input type="file" id="rom-input" hidden />
+          <input id="vaultSearch" type="text" placeholder="Filter your local cartridges..." class="w-full px-3.5 py-2 rounded-2xl bg-black/40 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
 
-        <button id="start-game-btn" class="px-btn px-btn-red">▶ POWER ON &amp; PLAY</button>
-      </div>
+          <div id="vaultList" class="space-y-2.5"></div>
 
-      <!-- Persistent Cartridge Shelf -->
-      <div id="vault-section">
-        <div class="vault-header">
-          <span>CARTRIDGE SHELF (SAVED)</span>
-          <span id="vault-count">0 ROMS</span>
-        </div>
-        <div id="vault-list"></div>
-      </div>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Zero bundled games. 100% local IndexedDB storage.</span>
+            <button id="btnClearVault" class="text-rose-400 hover:text-rose-300 font-medium">Clear Vault</button>
+          </div>
+        </section>
 
-      <div class="options-grid">
-        <div class="opt-tile" id="opt-pad">
-          <span class="opt-key">PAD MODE</span>
-          <span class="opt-val" id="opt-pad-val">3-BTN</span>
-        </div>
-        <div class="opt-tile" id="opt-crt">
-          <span class="opt-key">DISPLAY</span>
-          <span class="opt-val" id="opt-crt-val">SHARP</span>
-        </div>
-        <div class="opt-tile" id="opt-sfx">
-          <span class="opt-key">MENU SFX</span>
-          <span class="opt-val" id="opt-sfx-val">ON</span>
-        </div>
-      </div>
+        <!-- TAB 2: SAVE STATE VAULT -->
+        <section id="sheet-states" class="sheet-section hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-semibold text-white">Per-Cartridge Save States</h3>
+              <p id="statesCartLabel" class="text-[11px] text-slate-400">No cartridge active</p>
+            </div>
+            <button id="btnCaptureShot" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-medium text-sky-300 transition disabled:opacity-35" disabled>
+              Screenshot
+            </button>
+          </div>
 
-      <div id="status-line">SYSTEM READY. INSERT OR DROP A CARTRIDGE.</div>
+          <div id="stateSlotsGrid" class="grid grid-cols-2 gap-3"></div>
+        </section>
 
-      <div class="footer-note">
-        PC: WASD/ARROWS + Z/X/C (or J/K/L) + ENTER &bull; ESC: MENU &bull; F5/F8: SAVE/LOAD
+        <!-- TAB 3: DISPLAY & VISUAL SHADERS -->
+        <section id="sheet-display" class="sheet-section hidden space-y-4">
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-white block">Visual Shader Pipeline</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-shader="shader-pure" class="shader-opt px-3 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-left hover:bg-white/10 transition">Pure Pixel (Crisp)</button>
+              <button data-shader="shader-pvm" class="shader-opt px-3 py-2.5 rounded-2xl bg-sky-500/20 border border-sky-400/60 text-xs text-left text-sky-200 transition">Sony PVM Aperture</button>
+              <button data-shader="shader-crt90s" class="shader-opt px-3 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-left hover:bg-white/10 transition">90s CRT Scanlines</button>
+              <button data-shader="shader-vhs" class="shader-opt px-3 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-left hover:bg-white/10 transition">Synthwave VHS</button>
+              <button data-shader="shader-nomad" class="shader-opt px-3 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-left hover:bg-white/10 transition col-span-2">Nomad Handheld LCD</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-white block">Aspect Ratio</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-aspect="aspect-4-3" class="aspect-opt py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-xs font-medium text-sky-200">4:3 Authentic</button>
+              <button data-aspect="aspect-1-1" class="aspect-opt py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-300">1:1 Integer</button>
+              <button data-aspect="aspect-fill" class="aspect-opt py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-300">Stretch Fill</button>
+            </div>
+          </div>
+
+          <div class="space-y-3 p-3.5 rounded-2xl bg-black/35 border border-white/5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">Scanline Intensity</span>
+              <span id="valScanline" class="font-mono text-sky-300">32%</span>
+            </div>
+            <input id="rngScanline" type="range" min="0" max="70" value="32" class="w-full accent-sky-400" />
+
+            <label class="flex items-center justify-between text-xs pt-1 cursor-pointer">
+              <span class="text-slate-300">CRT Curvature Vignette</span>
+              <input id="chkVignette" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" />
+            </label>
+
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="text-slate-300">Ambient Edge Glow</span>
+              <input id="chkAmbientGlow" type="checkbox" checked class="w-4 h-4 accent-pink-500 rounded" />
+            </label>
+
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="text-slate-300">Show Native Core Toolbar (Advanced)</span>
+              <input id="chkNativeToolbar" type="checkbox" class="w-4 h-4 accent-sky-400 rounded" />
+            </label>
+          </div>
+
+          <div class="space-y-2 p-3.5 rounded-2xl bg-black/35 border border-white/5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">Master Volume</span>
+              <span id="valVolume" class="font-mono text-sky-300">100%</span>
+            </div>
+            <input id="rngVolume" type="range" min="0" max="100" value="100" class="w-full accent-pink-500" />
+          </div>
+        </section>
+
+        <!-- TAB 4: CONTROLLER STUDIO -->
+        <section id="sheet-controls" class="sheet-section hidden space-y-4">
+          <!-- Physical Gamepad Status -->
+          <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-white">Physical Gamepad</span>
+              <span id="gpBadge" class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-white/10 text-slate-400">STANDBY</span>
+            </div>
+            <p id="gpName" class="text-[11px] text-slate-400 truncate">Connect Xbox, PlayStation, or 8BitDo M30 via Bluetooth/USB.</p>
+          </div>
+
+          <!-- Pad Mode -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnMode3" class="py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-xs font-semibold text-sky-200">3-Button Classic</button>
+            <button id="btnMode6" class="py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-300">6-Button Fighting</button>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-3 p-3.5 rounded-2xl bg-black/35 border border-white/5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">Glass Opacity</span>
+              <span id="valTouchOpacity" class="font-mono text-sky-300">52%</span>
+            </div>
+            <input id="rngTouchOpacity" type="range" min="15" max="85" value="52" class="w-full accent-sky-400" />
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">Control Scale</span>
+              <span id="valTouchScale" class="font-mono text-sky-300">100%</span>
+            </div>
+            <input id="rngTouchScale" type="range" min="80" max="130" value="100" class="w-full accent-sky-400" />
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">D-Pad Deadzone</span>
+              <span id="valDeadzone" class="font-mono text-sky-300">16%</span>
+            </div>
+            <input id="rngDeadzone" type="range" min="8" max="30" value="16" class="w-full accent-sky-400" />
+
+            <label class="flex items-center justify-between text-xs pt-1 cursor-pointer">
+              <span class="text-slate-300">Show Touch Controls on Desktop</span>
+              <input id="chkForceTouch" type="checkbox" class="w-4 h-4 accent-sky-400 rounded" />
+            </label>
+
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="text-slate-300">Haptic Feedback</span>
+              <input id="chkHaptics" type="checkbox" checked class="w-4 h-4 accent-pink-500 rounded" />
+            </label>
+          </div>
+
+          <!-- Keyboard Mapping Reference -->
+          <div class="p-3.5 rounded-2xl bg-black/35 border border-white/5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-white">Keyboard Bindings</span>
+              <button id="btnResetKeys" class="text-[11px] text-sky-400 hover:underline">Reset</button>
+            </div>
+            <div id="keyMapGrid" class="grid grid-cols-2 gap-1.5 font-mono text-[10px]"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: KERNEL & CARTRIDGE INSPECTOR -->
+        <section id="sheet-kernel" class="sheet-section hidden space-y-4">
+          <!-- Hardware Spec Telemetry -->
+          <div class="grid grid-cols-2 gap-2 font-mono text-[10px]">
+            <div class="p-2.5 rounded-2xl bg-[#071320]/80 border border-sky-400/20">
+              <div class="text-slate-400">MAIN CPU</div>
+              <div class="text-sky-300 font-semibold">MC68000 @ 7.67 MHz</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#071320]/80 border border-sky-400/20">
+              <div class="text-slate-400">AUDIO CPU</div>
+              <div class="text-emerald-300 font-semibold">Z80 @ 3.58 MHz</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#071320]/80 border border-sky-400/20">
+              <div class="text-slate-400">SYNTHESIS</div>
+              <div class="text-pink-300 font-semibold">YM2612 + SN76489</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#071320]/80 border border-sky-400/20">
+              <div class="text-slate-400">VDP OUTPUT</div>
+              <div class="text-sky-300 font-semibold">320×224 • 60Hz</div>
+            </div>
+          </div>
+
+          <!-- Parsed 68000 Header Metadata -->
+          <div class="p-3.5 rounded-2xl bg-[#06101B]/90 border border-sky-400/25 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-sky-300 font-mono">HEADER // 0x100–0x1FF</span>
+              <span id="kernelChecksumBadge" class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-white/10 text-slate-400">NO ROM</span>
+            </div>
+            <div class="grid grid-cols-3 gap-y-1.5 text-[11px] font-mono">
+              <span class="text-slate-500">CONSOLE</span><span id="kConsole" class="col-span-2 text-slate-200 truncate">—</span>
+              <span class="text-slate-500">OVERSEAS</span><span id="kOverseas" class="col-span-2 text-sky-300 truncate">—</span>
+              <span class="text-slate-500">DOMESTIC</span><span id="kDomestic" class="col-span-2 text-slate-200 truncate">—</span>
+              <span class="text-slate-500">COPYRIGHT</span><span id="kCopy" class="col-span-2 text-slate-200 truncate">—</span>
+              <span class="text-slate-500">SERIAL</span><span id="kSerial" class="col-span-2 text-slate-200 truncate">—</span>
+              <span class="text-slate-500">REGION</span><span id="kRegion" class="col-span-2 text-emerald-300 truncate">—</span>
+              <span class="text-slate-500">SIZE/SRAM</span><span id="kSize" class="col-span-2 text-pink-300 truncate">—</span>
+            </div>
+          </div>
+
+          <!-- Interactive Hex & ASCII Inspector -->
+          <div class="p-3.5 rounded-2xl bg-[#040B14] border border-sky-400/20">
+            <div class="flex items-center justify-between mb-1.5 font-mono text-[10px]">
+              <span class="text-sky-400">HEX & ASCII INSPECTOR (0x000–0x2FF)</span>
+              <span class="text-slate-500">BIG-ENDIAN</span>
+            </div>
+            <pre id="kernelHexDump" class="font-mono text-[9px] leading-4 text-sky-200/80 max-h-44 overflow-auto select-all">Insert a cartridge (.md / .bin / .gen / .smd) to inspect the 68000 vector table and Sega header bytes.</pre>
+          </div>
+
+          <!-- Cheat Code Engine -->
+          <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white">Cheat Code Engine</span>
+              <span class="font-mono text-[10px] text-slate-400">Game Genie / PAR</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="cheatInput" type="text" placeholder="XXXX-XXXX or XXXXXX:YYYY" class="flex-1 px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-sky-200 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+              <button id="btnAddCheat" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-semibold transition">Apply</button>
+            </div>
+            <div id="cheatList" class="space-y-1.5"></div>
+          </div>
+        </section>
+
       </div>
     </div>
   </div>
 
-  <!-- ==================== EMULATOR CANVAS ==================== -->
-  <div id="stage">
-    <div id="game"></div>
-  </div>
-
-  <div id="crt-layer"></div>
-
-  <!-- ==================== UNIFIED GAME HUD & TOUCH OVERLAY ==================== -->
-  <div id="game-hud">
-    <button id="menu-toggle" aria-label="System Menu">≡ MENU</button>
-    <div id="pc-hint">ARROWS/WASD: MOVE &bull; Z/X/C: A/B/C &bull; ENTER: START &bull; ESC: MENU &bull; F5/F8: SAVE/LOAD</div>
-
-    <div id="touch-controls">
-      <div id="md-dpad" aria-label="D-Pad">
-        <svg class="dpad-svg" viewBox="0 0 140 140">
-          <path id="arm-up" class="dpad-arm" d="M52 14 H88 V52 H52 Z" />
-          <path id="arm-down" class="dpad-arm" d="M52 88 H88 V126 H52 Z" />
-          <path id="arm-left" class="dpad-arm" d="M14 52 H52 V88 H14 Z" />
-          <path id="arm-right" class="dpad-arm" d="M88 52 H126 V88 H88 Z" />
-          <rect x="52" y="52" width="36" height="36" fill="rgba(25,30,40,0.48)" />
-          <circle cx="70" cy="70" r="10" fill="rgba(10,12,18,0.48)" stroke="rgba(160,175,195,0.28)" stroke-width="1.5" />
-        </svg>
-      </div>
-
-      <div id="md-right-pad">
-        <div class="md-pill-btn" data-btn="3">Start</div>
-
-        <div class="btn-row" id="row-xyz">
-          <div class="md-circle-btn" data-btn="10">X</div>
-          <div class="md-circle-btn" data-btn="9">Y</div>
-          <div class="md-circle-btn" data-btn="11">Z</div>
-        </div>
-
-        <div class="btn-row" id="row-abc">
-          <div class="md-circle-btn" data-btn="1">A</div>
-          <div class="md-circle-btn" data-btn="0">B</div>
-          <div class="md-circle-btn" data-btn="8">C</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SEGA CLASSICS SYSTEM MENU ==================== -->
-  <div id="quick-menu">
-    <div class="qm-card">
-      <div class="qm-title">SEGA GENESIS SYSTEM MENU</div>
-      <button class="qm-btn" id="qm-resume"><span>RESUME GAME</span><span>▶</span></button>
-
-      <div class="slot-tabs">
-        <button class="slot-tab active" data-slot="1">SLOT 1<small id="slot-st-1">EMPTY</small></button>
-        <button class="slot-tab" data-slot="2">SLOT 2<small id="slot-st-2">EMPTY</small></button>
-        <button class="slot-tab" data-slot="3">SLOT 3<small id="slot-st-3">EMPTY</small></button>
-      </div>
-
-      <div class="qm-grid-2">
-        <button class="qm-btn" id="qm-save">💾 SAVE</button>
-        <button class="qm-btn" id="qm-load">📂 LOAD</button>
-      </div>
-
-      <button class="qm-btn" id="qm-pad"><span>PAD LAYOUT</span><span id="qm-pad-lbl">3-BTN</span></button>
-      <button class="qm-btn" id="qm-touch"><span>TOUCH OVERLAY</span><span id="qm-touch-lbl">ON</span></button>
-      <button class="qm-btn" id="qm-opacity"><span>TOUCH OPACITY</span><span id="qm-opacity-lbl">72%</span></button>
-      <button class="qm-btn" id="qm-crt"><span>DISPLAY FILTER</span><span id="qm-crt-lbl">SHARP</span></button>
-      <button class="qm-btn" id="qm-mute"><span>AUDIO</span><span id="qm-mute-lbl">ON</span></button>
-      <button class="qm-btn" id="qm-fs"><span>FULLSCREEN</span><span>⛶</span></button>
-      <button class="qm-btn" id="qm-reset"><span>RESET CONSOLE</span><span>↺</span></button>
-      <button class="qm-btn danger" id="qm-eject"><span>EJECT CARTRIDGE</span><span>⏏</span></button>
-
-      <div class="qm-keys">
-        PC KEYS: WASD/ARROWS &bull; Z/X/C (A/B/C) &bull; U/I/O (X/Y/Z) &bull; ENTER (START) &bull; ESC (MENU)
-      </div>
-    </div>
-  </div>
-
-  <div id="toast"></div>
+  <!-- Toast Container (Zero alert() / confirm()) -->
+  <div id="toastStack" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[90vw] max-w-sm"></div>
 
   <script>
-    (function () {
-      "use strict";
+    /* =========================================================================
+       1. APPLICATION STATE & TELEGRAM MINI APP SDK INTEGRATION
+       ========================================================================= */
+    const CDN_MIRRORS = [
+      'https://cdn.emulatorjs.org/stable/data/',
+      'https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@latest/data/'
+    ];
 
-      /* ==================== TELEGRAM MINI APP INTEGRATION ==================== */
-      const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-
-      function applyTelegramInsets() {
-        if (!tg) return;
-        const root = document.documentElement.style;
-        const sa = tg.safeAreaInset || {};
-        const csa = tg.contentSafeAreaInset || {};
-        root.setProperty("--tg-top-offset", ((sa.top || 0) + (csa.top || 0)) + "px");
-        root.setProperty("--tg-bottom-offset", ((sa.bottom || 0) + (csa.bottom || 0)) + "px");
-        root.setProperty("--tg-left-offset", ((sa.left || 0) + (csa.left || 0)) + "px");
-        root.setProperty("--tg-right-offset", ((sa.right || 0) + (csa.right || 0)) + "px");
+    const app = {
+      running: false,
+      paused: false,
+      speedIdx: 0, // 0=1x, 1=2x, 2=3x
+      cdnIdx: 0,
+      sixButton: false,
+      deadzone: 0.16,
+      haptics: true,
+      forceTouch: false,
+      nativeToolbar: false,
+      volume: 1.0,
+      activeCart: null, // { id, name, buffer, meta, lastPlayed }
+      iframe: null,
+      loadTimeout: null,
+      sessionStart: Date.now(),
+      cheats: [],
+      rebinding: null,
+      keys: JSON.parse(localStorage.getItem('g1_keys') || 'null') || {
+        up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight',
+        a: 'KeyZ', b: 'KeyX', c: 'KeyC',
+        x: 'KeyA', y: 'KeyS', z: 'KeyD',
+        start: 'Enter', mode: 'ShiftRight'
       }
+    };
 
-      function requestTelegramFullscreen() {
-        if (!tg) return;
-        try {
-          tg.expand();
-          if (typeof tg.requestFullscreen === "function" && !tg.isFullscreen) {
-            tg.requestFullscreen();
-          }
-        } catch (_) {}
-      }
+    // RetroPad button indices for Genesis Plus GX (EmulatorJS)
+    const RETROPAD = {
+      b: 0, y: 1, mode: 2, start: 3,
+      up: 4, down: 5, left: 6, right: 7,
+      a: 8, x: 9, c: 10, z: 11
+    };
 
-      function haptic(style) {
-        try {
-          if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style || "light");
-        } catch (_) {}
-      }
-
-      if (tg) {
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    function initTelegram() {
+      if (!tg) return;
+      try {
         tg.ready();
-        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
-        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#040810");
-        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#040810");
-        if (typeof tg.setBottomBarColor === "function") tg.setBottomBarColor("#000000");
-
-        applyTelegramInsets();
-        requestTelegramFullscreen();
-
-        if (typeof tg.onEvent === "function") {
-          tg.onEvent("fullscreenChanged", applyTelegramInsets);
-          tg.onEvent("fullscreenFailed", () => { try { tg.expand(); } catch (_) {} });
-          tg.onEvent("safeAreaChanged", applyTelegramInsets);
-          tg.onEvent("contentSafeAreaChanged", applyTelegramInsets);
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#05080D');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#05080D');
+        if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+        if (tg.BackButton) {
+          tg.BackButton.onClick(() => closeControlSheet());
         }
+      } catch (e) {}
+    }
+
+    function triggerHaptic(style = 'light') {
+      if (!app.haptics) return;
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(style);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(style === 'medium' ? 12 : 7);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(message, tone = 'info') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      const accent = tone === 'error'
+        ? 'border-rose-500/50 text-rose-200'
+        : tone === 'success'
+          ? 'border-emerald-400/50 text-emerald-200'
+          : 'border-sky-400/40 text-slate-100';
+      el.className = `glass-pill px-4 py-2 rounded-full text-xs font-medium border ${accent} transition-all duration-300 opacity-0 translate-y-2 text-center`;
+      el.textContent = message;
+      stack.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    /* =========================================================================
+       2. AMBIENT STANDBY CANVAS (SYNTHWAVE GREAT WAVE + CYAN KERNEL STREAM)
+       ========================================================================= */
+    const standbyCanvas = document.getElementById('standbyCanvas');
+    const sCtx = standbyCanvas.getContext('2d');
+    const codeSnippets = [
+      '0x000100: SEGA GENESIS',
+      'void sys_call(uint32_t vec)',
+      'MC68000 // 7.670454 MHz',
+      'YM2612_FM_WRITE(0xA04000)',
+      '01011001 01001101 00110010',
+      'VDP_DMA_XFER(0xC00004, len)',
+      'return (checksum == 0x18E);',
+      '#include <genesis_68k.h>',
+      'Z80_BUSREQ(0xA11100, 0x0100)'
+    ];
+    const codeDrops = Array.from({ length: 14 }, (_, i) => ({
+      x: 18 + (i % 7) * 92,
+      y: Math.random() * 480,
+      speed: 0.25 + Math.random() * 0.35,
+      text: codeSnippets[i % codeSnippets.length]
+    }));
+
+    function drawStandbyFrame(t) {
+      if (app.running) return;
+      const w = standbyCanvas.width;
+      const h = standbyCanvas.height;
+
+      // Deep Obsidian Void Gradient
+      const bg = sCtx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#04070D');
+      bg.addColorStop(0.6, '#070E1A');
+      bg.addColorStop(1, '#05080D');
+      sCtx.fillStyle = bg;
+      sCtx.fillRect(0, 0, w, h);
+
+      // Subtle Far-Background Cyan C/Hex Kernel Stream
+      sCtx.font = '10px "JetBrains Mono", monospace';
+      sCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      for (const drop of codeDrops) {
+        sCtx.fillText(drop.text, drop.x, drop.y);
+        drop.y += drop.speed;
+        if (drop.y > h + 20) drop.y = -15;
       }
 
-      /* ==================== RETRO 16-BIT UI SYNTH SFX ==================== */
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      let uiAudioCtx = null;
-      let uiSfxEnabled = true;
+      // Striped Neon-Pink Synthwave Sun
+      const sunX = w * 0.62;
+      const sunY = h * 0.68;
+      const sunR = 82;
+      sCtx.save();
+      sCtx.beginPath();
+      sCtx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      sCtx.clip();
+      const sunGrad = sCtx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
+      sunGrad.addColorStop(0, '#FF75C3');
+      sunGrad.addColorStop(0.55, '#FF2E93');
+      sunGrad.addColorStop(1, '#9D174D');
+      sCtx.fillStyle = sunGrad;
+      sCtx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
 
-      function playUiBeep(type) {
-        if (!uiSfxEnabled || !AudioCtx) return;
-        try {
-          if (!uiAudioCtx) uiAudioCtx = new AudioCtx();
-          if (uiAudioCtx.state === "suspended") uiAudioCtx.resume();
-          const now = uiAudioCtx.currentTime;
-          const osc = uiAudioCtx.createOscillator();
-          const gain = uiAudioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(uiAudioCtx.destination);
-
-          if (type === "select") {
-            osc.type = "square";
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.setValueAtTime(780, now + 0.04);
-            gain.gain.setValueAtTime(0.06, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-            osc.start(now);
-            osc.stop(now + 0.1);
-          } else if (type === "boot") {
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(330, now);
-            osc.frequency.setValueAtTime(440, now + 0.07);
-            osc.frequency.setValueAtTime(660, now + 0.14);
-            gain.gain.setValueAtTime(0.09, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-            osc.start(now);
-            osc.stop(now + 0.28);
-          } else {
-            osc.type = "square";
-            osc.frequency.setValueAtTime(420, now);
-            gain.gain.setValueAtTime(0.04, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-            osc.start(now);
-            osc.stop(now + 0.055);
-          }
-        } catch (_) {}
+      // Horizontal Synthwave Cutout Stripes
+      sCtx.fillStyle = '#060C16';
+      for (let sy = sunY + 6; sy < sunY + sunR; sy += 11) {
+        const thickness = Math.min(6, 1.5 + (sy - sunY) * 0.05);
+        sCtx.fillRect(sunX - sunR, sy, sunR * 2, thickness);
       }
+      sCtx.restore();
 
-      /* ==================== HACKER CODE RAIN ENGINE ==================== */
-      const rainCanvas = document.getElementById("code-rain");
-      const rainCtx = rainCanvas.getContext("2d");
-      let rainRafId = null;
-      let rainRunning = true;
-      let rainCols = [];
-      let lastRainFrame = 0;
-
-      const CODE_SNIPPETS = [
-        "#include <genesis.h>",
-        "#include <vdp_dma.h>",
-        "void sys_call(u32 reg) {",
-        "  0x00C00004 = VDP_CTRL;",
-        "  0x00A11100 = Z80_BUS;",
-        "  M68K_IRQ_SYNC(6);",
-        "  YM2612_FM(0x2B, 0x80);",
-        "  return 0x16BIT;",
-        "}",
-        "01011001 00110110",
-        "10110010 01101001",
-        "0x00FF0000 -> VRAM",
-        "if (rom_crc == OK) {",
-        "  boot_cart(0x000100);",
-        "  dma_copy(SPR_TBL);",
-        "}",
-        "// GENESIS PLUS GX",
-        "struct vdp_plane_a;",
-        "uint16_t cram[64];",
-        "01100101 01101101",
-        "sys_clock = 7.67MHz;"
+      // Stylized Layered Great Wave (Sakura Pink Crest & Electric Cyan Trough)
+      const time = t * 0.0011;
+      const layers = [
+        { amp: 14, freq: 0.011, base: h * 0.80, color: 'rgba(14, 116, 144, 0.55)', crest: 'rgba(255, 117, 195, 0.7)' },
+        { amp: 18, freq: 0.015, base: h * 0.86, color: 'rgba(30, 58, 138, 0.75)', crest: 'rgba(255, 170, 220, 0.85)' },
+        { amp: 12, freq: 0.020, base: h * 0.93, color: 'rgba(7, 25, 48, 0.92)', crest: 'rgba(56, 189, 248, 0.75)' }
       ];
 
-      function initCodeRain() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        rainCanvas.width = Math.floor(w * dpr);
-        rainCanvas.height = Math.floor(h * dpr);
-        rainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const colWidth = w < 600 ? 155 : 190;
-        const count = Math.max(3, Math.ceil(w / colWidth) + 1);
-        rainCols = [];
-
-        for (let i = 0; i < count; i++) {
-          const depth = Math.random(); // 0 = dim background, 1 = bright foreground
-          const lineCount = 12 + Math.floor(Math.random() * 10);
-          const lines = [];
-          for (let j = 0; j < lineCount; j++) {
-            lines.push(CODE_SNIPPETS[Math.floor(Math.random() * CODE_SNIPPETS.length)]);
-          }
-          rainCols.push({
-            x: i * colWidth + (Math.random() * 24 - 12),
-            y: Math.random() * h - h * 0.5,
-            speed: 0.45 + depth * 1.05,
-            fontSize: depth > 0.55 ? 12 : 10,
-            alpha: 0.14 + depth * 0.34,
-            hue: depth > 0.5 ? "#22e3ff" : "#14b8a6",
-            lineHeight: depth > 0.55 ? 18 : 15,
-            lines: lines
-          });
+      layers.forEach((layer, idx) => {
+        sCtx.beginPath();
+        sCtx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 6) {
+          const swell = Math.sin(x * layer.freq + time * (1 + idx * 0.35)) * layer.amp;
+          const curl = Math.cos(x * 0.006 - time * 0.7) * 16 * Math.exp(-Math.pow((x - w * 0.34) / 140, 2));
+          const y = layer.base + swell - curl;
+          sCtx.lineTo(x, y);
         }
-      }
+        sCtx.lineTo(w, h);
+        sCtx.closePath();
+        sCtx.fillStyle = layer.color;
+        sCtx.fill();
 
-      function renderCodeRain(ts) {
-        if (!rainRunning) return;
-        rainRafId = requestAnimationFrame(renderCodeRain);
-        if (ts - lastRainFrame < 32) return; // Cap ~30fps for silky battery efficiency
-        lastRainFrame = ts;
-
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        rainCtx.clearRect(0, 0, w, h);
-
-        for (const col of rainCols) {
-          col.y += col.speed;
-          const blockH = col.lines.length * col.lineHeight;
-          if (col.y - blockH > h + 40) {
-            col.y = -40;
-            // Mutate a couple lines for organic feel
-            const idx = Math.floor(Math.random() * col.lines.length);
-            col.lines[idx] = CODE_SNIPPETS[Math.floor(Math.random() * CODE_SNIPPETS.length)];
-          }
-
-          rainCtx.font = `600 ${col.fontSize}px "JetBrains Mono", "Courier New", monospace`;
-          for (let j = 0; j < col.lines.length; j++) {
-            const ly = col.y - j * col.lineHeight;
-            if (ly < -20 || ly > h + 20) continue;
-            const fade = 1 - j / col.lines.length;
-            const isLead = j === 0;
-            rainCtx.fillStyle = isLead ? "#b5f8ff" : col.hue;
-            rainCtx.globalAlpha = isLead ? Math.min(0.72, col.alpha + 0.25) : col.alpha * fade;
-            rainCtx.fillText(col.lines[j], col.x, ly);
-          }
-        }
-        rainCtx.globalAlpha = 1;
-      }
-
-      function stopCodeRain() {
-        rainRunning = false;
-        if (rainRafId !== null) {
-          cancelAnimationFrame(rainRafId);
-          rainRafId = null;
-        }
-        rainCanvas.style.display = "none";
-      }
-
-      window.addEventListener("resize", () => {
-        if (rainRunning) initCodeRain();
+        // Glowing Crest Line
+        sCtx.strokeStyle = layer.crest;
+        sCtx.lineWidth = idx === 1 ? 2.5 : 1.5;
+        sCtx.stroke();
       });
+    }
 
-      initCodeRain();
-      rainRafId = requestAnimationFrame(renderCodeRain);
-
-      /* ==================== INDEXEDDB STORAGE (VAULT + 3 SAVE SLOTS) ==================== */
-      const DB_NAME = "md_emu_vault_v1";
-      let dbPromise = null;
-
-      function openVaultDB() {
-        if (dbPromise) return dbPromise;
-        dbPromise = new Promise((resolve) => {
-          if (!window.indexedDB) return resolve(null);
-          try {
-            const req = indexedDB.open(DB_NAME, 1);
-            req.onupgradeneeded = (e) => {
-              const db = e.target.result;
-              if (!db.objectStoreNames.contains("roms")) {
-                db.createObjectStore("roms", { keyPath: "id" });
-              }
-              if (!db.objectStoreNames.contains("states")) {
-                db.createObjectStore("states", { keyPath: "id" });
-              }
-            };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => resolve(null);
-          } catch (_) {
-            resolve(null);
-          }
-        });
-        return dbPromise;
+    /* =========================================================================
+       3. REAL SEGA GENESIS BINARY PARSER & SMD DE-INTERLEAVER
+       ========================================================================= */
+    function readAscii(bytes, offset, len) {
+      let out = '';
+      for (let i = 0; i < len && offset + i < bytes.length; i++) {
+        const c = bytes[offset + i];
+        out += (c >= 32 && c <= 126) ? String.fromCharCode(c) : ' ';
       }
+      return out.replace(/\s+/g, ' ').trim();
+    }
 
-      async function dbPut(storeName, value) {
-        const db = await openVaultDB();
-        if (!db) return false;
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(storeName, "readwrite");
-            tx.objectStore(storeName).put(value);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch (_) {
-            resolve(false);
-          }
-        });
-      }
+    function isSmdInterleaved(bytes) {
+      if (bytes.length < 16896) return false;
+      const modMatch = (bytes.length - 512) % 16384 === 0;
+      const magicMatch = bytes[8] === 0xAA && bytes[9] === 0xBB;
+      const hasSegaHeader = readAscii(bytes, 0x100, 16).includes('SEGA');
+      return !hasSegaHeader && (magicMatch || modMatch);
+    }
 
-      async function dbGet(storeName, id) {
-        const db = await openVaultDB();
-        if (!db) return null;
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(storeName, "readonly");
-            const req = tx.objectStore(storeName).get(id);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          } catch (_) {
-            resolve(null);
-          }
-        });
-      }
-
-      async function dbGetAll(storeName) {
-        const db = await openVaultDB();
-        if (!db) return [];
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(storeName, "readonly");
-            const req = tx.objectStore(storeName).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-          } catch (_) {
-            resolve([]);
-          }
-        });
-      }
-
-      async function dbDelete(storeName, id) {
-        const db = await openVaultDB();
-        if (!db) return false;
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(storeName, "readwrite");
-            tx.objectStore(storeName).delete(id);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch (_) {
-            resolve(false);
-          }
-        });
-      }
-
-      /* ==================== DOM ELEMENTS ==================== */
-      const launcher = document.getElementById("launcher");
-      const stage = document.getElementById("stage");
-      const crtLayer = document.getElementById("crt-layer");
-      const gameHud = document.getElementById("game-hud");
-      const touchControls = document.getElementById("touch-controls");
-      const pcHint = document.getElementById("pc-hint");
-      const romInput = document.getElementById("rom-input");
-      const loadedRomName = document.getElementById("loaded-rom-name");
-      const startGameBtn = document.getElementById("start-game-btn");
-      const hostedRomBtn = document.getElementById("hosted-rom-btn");
-      const statusLine = document.getElementById("status-line");
-      const deviceChip = document.getElementById("device-chip");
-      const gamepadChip = document.getElementById("gamepad-chip");
-
-      const vaultSection = document.getElementById("vault-section");
-      const vaultList = document.getElementById("vault-list");
-      const vaultCount = document.getElementById("vault-count");
-
-      const optPad = document.getElementById("opt-pad");
-      const optPadVal = document.getElementById("opt-pad-val");
-      const optCrt = document.getElementById("opt-crt");
-      const optCrtVal = document.getElementById("opt-crt-val");
-      const optSfx = document.getElementById("opt-sfx");
-      const optSfxVal = document.getElementById("opt-sfx-val");
-
-      const dpadEl = document.getElementById("md-dpad");
-      const armUp = document.getElementById("arm-up");
-      const armDown = document.getElementById("arm-down");
-      const armLeft = document.getElementById("arm-left");
-      const armRight = document.getElementById("arm-right");
-
-      const menuToggle = document.getElementById("menu-toggle");
-      const quickMenu = document.getElementById("quick-menu");
-      const qmPadLbl = document.getElementById("qm-pad-lbl");
-      const qmTouchLbl = document.getElementById("qm-touch-lbl");
-      const qmOpacityLbl = document.getElementById("qm-opacity-lbl");
-      const qmCrtLbl = document.getElementById("qm-crt-lbl");
-      const qmMuteLbl = document.getElementById("qm-mute-lbl");
-      const toastEl = document.getElementById("toast");
-
-      /* ==================== STATE ==================== */
-      const isTouchDevice =
-        window.matchMedia("(pointer: coarse)").matches ||
-        ("ontouchstart" in window) ||
-        (navigator.maxTouchPoints > 0);
-
-      deviceChip.textContent = isTouchDevice ? "TOUCH" : "PC MODE";
-
-      const CRT_MODES = [
-        { id: "off", label: "SHARP", cls: "" },
-        { id: "scan", label: "CRT SCAN", cls: "crt-scan" },
-        { id: "arcade", label: "CRT ARCADE", cls: "crt-arcade" }
-      ];
-      const OPACITY_STEPS = [0.35, 0.55, 0.72, 0.9];
-
-      let selectedRomUrl = null;
-      let selectedRomTitle = "Sega Genesis";
-      let hostedRomUrl = null;
-      let isSixButton = false;
-      let crtModeIdx = 0;
-      let opacityIdx = 2;
-      let showTouchPad = isTouchDevice;
-      let isMuted = false;
-      let hasBooted = false;
-      let overlayActive = false;
-      let menuOpen = false;
-      let activeSlot = 1;
-      let memorySlots = {};
-      let toastTimer = null;
-
-      /* RetroPad index map for Genesis Plus GX (segaMD):
-         0=B, 1=A, 2=Mode, 3=Start, 4=Up, 5=Down, 6=Left, 7=Right, 8=C, 9=Y, 10=X, 11=Z */
-      const BTN = {
-        B: 0, A: 1, MODE: 2, START: 3,
-        UP: 4, DOWN: 5, LEFT: 6, RIGHT: 7,
-        C: 8, Y: 9, X: 10, Z: 11
-      };
-
-      const PC_KEY_MAP = {
-        ArrowUp: BTN.UP, KeyW: BTN.UP,
-        ArrowDown: BTN.DOWN, KeyS: BTN.DOWN,
-        ArrowLeft: BTN.LEFT, KeyA: BTN.LEFT,
-        ArrowRight: BTN.RIGHT, KeyD: BTN.RIGHT,
-        KeyZ: BTN.A, KeyJ: BTN.A,
-        KeyX: BTN.B, KeyK: BTN.B,
-        KeyC: BTN.C, KeyL: BTN.C,
-        KeyU: BTN.X, KeyI: BTN.Y, KeyO: BTN.Z,
-        Enter: BTN.START,
-        ShiftRight: BTN.MODE
-      };
-
-      const inputSources = new Map(); // btnIndex -> Set of source tags ('touch', 'dpad', 'KeyZ', ...)
-      const sentState = new Map();
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.style.display = "block";
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.style.display = "none";
-        }, 1700);
-      }
-
-      function syncOptionsUI() {
-        optPadVal.textContent = isSixButton ? "6-BTN" : "3-BTN";
-        qmPadLbl.textContent = isSixButton ? "6-BTN" : "3-BTN";
-        touchControls.classList.toggle("mode-6btn", isSixButton);
-
-        touchControls.classList.toggle("hidden-pad", !showTouchPad);
-        qmTouchLbl.textContent = showTouchPad ? "ON" : "OFF";
-
-        const op = OPACITY_STEPS[opacityIdx];
-        document.documentElement.style.setProperty("--pad-opacity", String(op));
-        qmOpacityLbl.textContent = Math.round(op * 100) + "%";
-
-        const crt = CRT_MODES[crtModeIdx];
-        optCrtVal.textContent = crt.label;
-        qmCrtLbl.textContent = crt.label;
-        crtLayer.className = overlayActive ? crt.cls : "";
-
-        optSfxVal.textContent = uiSfxEnabled ? "ON" : "OFF";
-      }
-
-      optPad.addEventListener("click", () => {
-        playUiBeep("click");
-        isSixButton = !isSixButton;
-        syncOptionsUI();
-      });
-
-      optCrt.addEventListener("click", () => {
-        playUiBeep("click");
-        crtModeIdx = (crtModeIdx + 1) % CRT_MODES.length;
-        syncOptionsUI();
-      });
-
-      optSfx.addEventListener("click", () => {
-        uiSfxEnabled = !uiSfxEnabled;
-        if (uiSfxEnabled) playUiBeep("click");
-        syncOptionsUI();
-      });
-
-      /* Physical Gamepad Detection (PC & Mobile Bluetooth Controllers) */
-      function updateGamepadBadge() {
-        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-        if (pads.length > 0) {
-          gamepadChip.style.display = "inline-block";
-          gamepadChip.classList.add("pad-connected");
-          gamepadChip.textContent = "PAD READY";
-        } else {
-          gamepadChip.style.display = "none";
+    function deinterleaveSmd(bytes) {
+      const blocks = Math.floor((bytes.length - 512) / 16384);
+      const linear = new Uint8Array(blocks * 16384);
+      for (let b = 0; b < blocks; b++) {
+        const src = 512 + b * 16384;
+        const dst = b * 16384;
+        for (let i = 0; i < 8192; i++) {
+          linear[dst + i * 2 + 1] = bytes[src + i];
+          linear[dst + i * 2]     = bytes[src + 8192 + i];
         }
       }
-      window.addEventListener("gamepadconnected", () => {
-        updateGamepadBadge();
-        showToast("GAMEPAD CONNECTED");
-      });
-      window.addEventListener("gamepaddisconnected", updateGamepadBadge);
-      updateGamepadBadge();
+      return linear;
+    }
 
-      /* ==================== FULLSCREEN ==================== */
-      async function enterFullscreen() {
-        requestTelegramFullscreen();
-        try {
-          const el = document.documentElement;
-          if (!document.fullscreenElement) {
-            if (el.requestFullscreen) await el.requestFullscreen();
-            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-          }
-          if (isTouchDevice && screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock("landscape").catch(() => {});
-          }
-        } catch (_) {}
-      }
+    function parseGenesisCartridge(arrayBuffer, filename) {
+      let bytes = new Uint8Array(arrayBuffer);
+      const isZip = filename.toLowerCase().endsWith('.zip') || (bytes[0] === 0x50 && bytes[1] === 0x4B);
 
-      /* ==================== UNIFIED INPUT ENGINE (ZERO CONFLICT) ==================== */
-      function setSourceInput(btnIndex, sourceTag, isDown) {
-        let set = inputSources.get(btnIndex);
-        if (!set) {
-          set = new Set();
-          inputSources.set(btnIndex, set);
-        }
-        if (isDown) set.add(sourceTag);
-        else set.delete(sourceTag);
-
-        const nowDown = set.size > 0;
-        const prevDown = !!sentState.get(btnIndex);
-        if (nowDown === prevDown) return;
-        sentState.set(btnIndex, nowDown);
-
-        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-        if (gm && typeof gm.simulateInput === "function") {
-          gm.simulateInput(0, btnIndex, nowDown ? 1 : 0);
-        }
-      }
-
-      function releaseAllInputs() {
-        for (const [btnIndex, set] of inputSources.entries()) {
-          set.clear();
-          if (sentState.get(btnIndex)) {
-            sentState.set(btnIndex, false);
-            const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-            if (gm && typeof gm.simulateInput === "function") {
-              gm.simulateInput(0, btnIndex, 0);
-            }
-          }
-        }
-        armUp.classList.remove("active");
-        armDown.classList.remove("active");
-        armLeft.classList.remove("active");
-        armRight.classList.remove("active");
-        document.querySelectorAll(".pressed").forEach((el) => el.classList.remove("pressed"));
-      }
-
-      window.addEventListener("blur", releaseAllInputs);
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) releaseAllInputs();
-      });
-
-      /* ==================== PC KEYBOARD CONTROLLER & HOTKEYS ==================== */
-      window.addEventListener("keydown", (e) => {
-        if (!overlayActive) return;
-
-        if (e.code === "Escape") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          if (!e.repeat) {
-            if (menuOpen) closeMenu();
-            else openMenu();
-          }
-          return;
-        }
-
-        if (menuOpen) return;
-
-        if (e.code === "F5") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          if (!e.repeat) saveCurrentSlot();
-          return;
-        }
-
-        if (e.code === "F8") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          if (!e.repeat) loadCurrentSlot();
-          return;
-        }
-
-        if (e.code === "KeyM") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          if (!e.repeat) toggleMute();
-          return;
-        }
-
-        const btnIdx = PC_KEY_MAP[e.code];
-        if (btnIdx !== undefined) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          setSourceInput(btnIdx, e.code, true);
-        }
-      }, true);
-
-      window.addEventListener("keyup", (e) => {
-        if (!overlayActive) return;
-        const btnIdx = PC_KEY_MAP[e.code];
-        if (btnIdx !== undefined) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          setSourceInput(btnIdx, e.code, false);
-        }
-      }, true);
-
-      /* ==================== 8-WAY MD.EMU TOUCH D-PAD ==================== */
-      let dpadPointerId = null;
-
-      function updateDpadFromPoint(clientX, clientY) {
-        const rect = dpadEl.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = clientX - cx;
-        const dy = clientY - cy;
-        const dist = Math.hypot(dx, dy);
-        const deadzone = rect.width * 0.08;
-
-        let u = false, d = false, l = false, r = false;
-        if (dist >= deadzone) {
-          const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-          r = (angle > -67.5 && angle < 67.5);
-          d = (angle > 22.5 && angle < 157.5);
-          l = (angle > 112.5 || angle < -112.5);
-          u = (angle > -157.5 && angle < -22.5);
-        }
-
-        setSourceInput(BTN.UP, "dpad", u);
-        setSourceInput(BTN.DOWN, "dpad", d);
-        setSourceInput(BTN.LEFT, "dpad", l);
-        setSourceInput(BTN.RIGHT, "dpad", r);
-
-        armUp.classList.toggle("active", u);
-        armDown.classList.toggle("active", d);
-        armLeft.classList.toggle("active", l);
-        armRight.classList.toggle("active", r);
-      }
-
-      function clearDpad() {
-        dpadPointerId = null;
-        setSourceInput(BTN.UP, "dpad", false);
-        setSourceInput(BTN.DOWN, "dpad", false);
-        setSourceInput(BTN.LEFT, "dpad", false);
-        setSourceInput(BTN.RIGHT, "dpad", false);
-        armUp.classList.remove("active");
-        armDown.classList.remove("active");
-        armLeft.classList.remove("active");
-        armRight.classList.remove("active");
-      }
-
-      dpadEl.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (dpadPointerId !== null) return;
-        dpadPointerId = e.pointerId;
-        dpadEl.setPointerCapture(e.pointerId);
-        updateDpadFromPoint(e.clientX, e.clientY);
-      });
-
-      dpadEl.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== dpadPointerId) return;
-        e.preventDefault();
-        updateDpadFromPoint(e.clientX, e.clientY);
-      });
-
-      dpadEl.addEventListener("pointerup", (e) => {
-        if (e.pointerId === dpadPointerId) clearDpad();
-      });
-
-      dpadEl.addEventListener("pointercancel", (e) => {
-        if (e.pointerId === dpadPointerId) clearDpad();
-      });
-
-      dpadEl.addEventListener("lostpointercapture", () => {
-        if (dpadPointerId !== null) clearDpad();
-      });
-
-      /* ==================== MULTI-TOUCH ACTION BUTTONS ==================== */
-      document.querySelectorAll("[data-btn]").forEach((btnEl) => {
-        const btnIndex = Number(btnEl.dataset.btn);
-        const activeIds = new Set();
-
-        btnEl.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          activeIds.add(e.pointerId);
-          btnEl.setPointerCapture(e.pointerId);
-          btnEl.classList.add("pressed");
-          setSourceInput(btnIndex, "touch-" + btnIndex, true);
-          haptic("light");
-        });
-
-        const release = (e) => {
-          if (!activeIds.has(e.pointerId)) return;
-          activeIds.delete(e.pointerId);
-          if (activeIds.size === 0) {
-            btnEl.classList.remove("pressed");
-            setSourceInput(btnIndex, "touch-" + btnIndex, false);
+      if (isZip) {
+        return {
+          cleanBuffer: arrayBuffer,
+          meta: {
+            console: 'ZIP ARCHIVE',
+            domestic: filename.replace(/\.zip$/i, ''),
+            overseas: filename.replace(/\.zip$/i, ''),
+            copyright: 'COMPRESSED',
+            serial: 'ARCHIVE',
+            region: 'AUTO',
+            sizeLabel: `${(bytes.length / 1048576).toFixed(2)} MB (ZIP)`,
+            sram: 'AUTO',
+            checksumValid: null,
+            headerChecksum: '----',
+            calcChecksum: '----',
+            hexDump: 'ZIP archive detected. Genesis Plus GX WebAssembly will decompress and mount the ROM automatically.'
           }
         };
+      }
 
-        btnEl.addEventListener("pointerup", release);
-        btnEl.addEventListener("pointercancel", release);
-        btnEl.addEventListener("lostpointercapture", () => {
-          activeIds.clear();
-          btnEl.classList.remove("pressed");
-          setSourceInput(btnIndex, "touch-" + btnIndex, false);
+      let formatTag = 'BIN/MD';
+      if (isSmdInterleaved(bytes)) {
+        bytes = deinterleaveSmd(bytes);
+        formatTag = 'SMD → BIN';
+      }
+
+      const consoleStr = readAscii(bytes, 0x100, 16) || 'SEGA GENESIS';
+      const copyright  = readAscii(bytes, 0x110, 16) || 'UNKNOWN';
+      const domestic   = readAscii(bytes, 0x120, 48) || filename.replace(/\.[^.]+$/, '');
+      const overseas   = readAscii(bytes, 0x150, 48) || domestic;
+      const serial     = readAscii(bytes, 0x180, 14) || 'N/A';
+      const regionRaw  = readAscii(bytes, 0x1F0, 16);
+      const hasSram    = bytes.length > 0x1B1 && bytes[0x1B0] === 0x52 && bytes[0x1B1] === 0x41;
+
+      const regions = [];
+      if (regionRaw.includes('J')) regions.push('JPN');
+      if (regionRaw.includes('U')) regions.push('USA');
+      if (regionRaw.includes('E')) regions.push('EUR');
+      const region = regions.length ? regions.join(' / ') : (regionRaw || 'WORLD');
+
+      // 16-bit Big-Endian Checksum from 0x200 to EOF
+      const headerChecksum = bytes.length > 0x18F ? ((bytes[0x18E] << 8) | bytes[0x18F]) : 0;
+      let sum = 0;
+      for (let i = 0x200; i + 1 < bytes.length; i += 2) {
+        sum = (sum + ((bytes[i] << 8) | bytes[i + 1])) & 0xFFFF;
+      }
+
+      // Hex & ASCII Dump (0x000 - 0x2FF)
+      const dumpMax = Math.min(bytes.length, 0x300);
+      const lines = [];
+      for (let addr = 0; addr < dumpMax; addr += 16) {
+        const aHex = addr.toString(16).toUpperCase().padStart(4, '0');
+        let hStr = '', aStr = '';
+        for (let j = 0; j < 16; j++) {
+          if (addr + j < dumpMax) {
+            const b = bytes[addr + j];
+            hStr += b.toString(16).toUpperCase().padStart(2, '0') + ' ';
+            aStr += (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.';
+          } else {
+            hStr += '   ';
+          }
+        }
+        lines.push(`${aHex}: ${hStr} |${aStr}|`);
+      }
+
+      return {
+        cleanBuffer: bytes.buffer,
+        meta: {
+          console: consoleStr,
+          domestic,
+          overseas,
+          copyright,
+          serial,
+          region,
+          sizeLabel: `${(bytes.length * 8 / 1048576).toFixed(1)} Mbit • ${formatTag}`,
+          sram: hasSram ? 'SRAM YES' : 'NO SRAM',
+          checksumValid: sum === headerChecksum,
+          headerChecksum: '0x' + headerChecksum.toString(16).toUpperCase().padStart(4, '0'),
+          calcChecksum: '0x' + sum.toString(16).toUpperCase().padStart(4, '0'),
+          hexDump: lines.join('\n')
+        }
+      };
+    }
+
+    function updateKernelInspector(meta) {
+      if (!meta) {
+        ['kConsole','kOverseas','kDomestic','kCopy','kSerial','kRegion','kSize'].forEach(id => {
+          document.getElementById(id).textContent = '—';
         });
-      });
-
-      gameHud.addEventListener("contextmenu", (e) => e.preventDefault());
-
-      /* ==================== CARTRIDGE VAULT (SHELF) ==================== */
-      function formatSize(bytes) {
-        if (!bytes) return "";
-        if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
-        return Math.max(1, Math.round(bytes / 1024)) + " KB";
+        document.getElementById('kernelChecksumBadge').textContent = 'NO ROM';
+        document.getElementById('kernelChecksumBadge').className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-white/10 text-slate-400';
+        document.getElementById('kernelHexDump').textContent = 'Insert a cartridge (.md / .bin / .gen / .smd) to inspect the 68000 vector table and Sega header bytes.';
+        return;
       }
+      document.getElementById('kConsole').textContent = meta.console;
+      document.getElementById('kOverseas').textContent = meta.overseas;
+      document.getElementById('kDomestic').textContent = meta.domestic;
+      document.getElementById('kCopy').textContent = meta.copyright;
+      document.getElementById('kSerial').textContent = meta.serial;
+      document.getElementById('kRegion').textContent = meta.region;
+      document.getElementById('kSize').textContent = `${meta.sizeLabel} • ${meta.sram}`;
+      document.getElementById('kernelHexDump').textContent = meta.hexDump;
 
-      async function renderVault() {
-        const items = await dbGetAll("roms");
-        items.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-
-        if (!items.length) {
-          vaultSection.style.display = "none";
-          return;
-        }
-
-        vaultSection.style.display = "block";
-        vaultCount.textContent = items.length + (items.length === 1 ? " ROM" : " ROMS");
-        vaultList.innerHTML = "";
-
-        for (const item of items) {
-          const card = document.createElement("div");
-          card.className = "cart-card";
-
-          const info = document.createElement("div");
-          info.className = "cart-card-info";
-
-          const title = document.createElement("div");
-          title.className = "cart-card-title";
-          title.textContent = "▶ " + item.title.toUpperCase();
-
-          const meta = document.createElement("div");
-          meta.className = "cart-card-meta";
-          meta.textContent = item.ext.toUpperCase() + " • " + formatSize(item.size);
-
-          info.appendChild(title);
-          info.appendChild(meta);
-
-          const delBtn = document.createElement("button");
-          delBtn.className = "cart-del-btn";
-          delBtn.textContent = "✕";
-          delBtn.title = "Remove from shelf";
-          delBtn.addEventListener("click", async (ev) => {
-            ev.stopPropagation();
-            playUiBeep("click");
-            await dbDelete("roms", item.id);
-            renderVault();
-          });
-
-          card.appendChild(info);
-          card.appendChild(delBtn);
-
-          card.addEventListener("click", () => {
-            playUiBeep("boot");
-            const blob = new Blob([item.data]);
-            const url = URL.createObjectURL(blob);
-            selectedRomTitle = item.title;
-            bootCore(url, item.title);
-          });
-
-          vaultList.appendChild(card);
-        }
+      const badge = document.getElementById('kernelChecksumBadge');
+      if (meta.checksumValid === true) {
+        badge.textContent = `VERIFIED ${meta.headerChecksum}`;
+        badge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      } else if (meta.checksumValid === false) {
+        badge.textContent = `MISMATCH ${meta.calcChecksum}`;
+        badge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      } else {
+        badge.textContent = 'ARCHIVE';
+        badge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-sky-500/20 text-sky-300 border border-sky-400/40';
       }
+    }
 
-      async function saveRomToVault(file) {
+    /* =========================================================================
+       4. INDEXEDDB PRIVATE CARTRIDGE VAULT & SAVE STATE VAULT
+       ========================================================================= */
+    const DB_NAME = 'GenesisOneVaultDB';
+    let dbRef = null;
+
+    function getDB() {
+      if (dbRef) return Promise.resolve(dbRef);
+      return new Promise((resolve, reject) => {
         try {
-          if (file.size > 16 * 1024 * 1024) return; // Cap 16MB per Genesis ROM
-          const buffer = await file.arrayBuffer();
-          const cleanTitle = file.name.replace(/\.[^/.]+$/, "");
-          const extMatch = file.name.match(/\.([^/.]+)$/);
-          const ext = extMatch ? extMatch[1] : "md";
+          const req = indexedDB.open(DB_NAME, 2);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('roms')) db.createObjectStore('roms', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('states')) db.createObjectStore('states', { keyPath: 'key' });
+          };
+          req.onsuccess = () => { dbRef = req.result; resolve(dbRef); };
+          req.onerror = () => reject(req.error);
+        } catch (err) { reject(err); }
+      });
+    }
 
-          await dbPut("roms", {
-            id: file.name.toLowerCase(),
-            title: cleanTitle,
-            ext: ext,
-            size: file.size,
-            data: buffer,
-            addedAt: Date.now()
-          });
+    async function dbPut(store, val) {
+      const db = await getDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(val);
+        tx.oncomplete = res;
+        tx.onerror = rej;
+      });
+    }
+
+    async function dbGetAll(store) {
+      const db = await getDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => rej(req.error);
+      });
+    }
+
+    async function dbDelete(store, key) {
+      const db = await getDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = res;
+        tx.onerror = rej;
+      });
+    }
+
+    async function dbClear(store) {
+      const db = await getDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).clear();
+        tx.oncomplete = res;
+        tx.onerror = rej;
+      });
+    }
+
+    async function renderVault() {
+      const roms = await dbGetAll('roms').catch(() => []);
+      document.getElementById('vaultQuickCount').textContent = roms.length;
+
+      const filter = (document.getElementById('vaultSearch').value || '').toLowerCase();
+      const filtered = roms
+        .filter(r => r.meta.overseas.toLowerCase().includes(filter) || r.name.toLowerCase().includes(filter))
+        .sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
+
+      const list = document.getElementById('vaultList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Your Private Vault is empty.<br/>Import your own legal ROMs to launch them with one tap.</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      filtered.forEach(cart => {
+        const item = document.createElement('div');
+        item.className = 'p-3 rounded-2xl bg-black/40 border border-white/10 hover:border-sky-400/40 transition flex items-center justify-between gap-2.5';
+        item.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[9px] font-semibold">${cart.meta.region}</span>
+              <span class="font-mono text-[9px] text-slate-400">${cart.meta.sizeLabel}</span>
+            </div>
+            <div class="text-xs font-semibold text-white truncate">${cart.meta.overseas}</div>
+            <div class="text-[10px] font-mono text-slate-500 truncate">${cart.name}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button class="btn-launch px-3 py-1.5 rounded-full bg-white/10 hover:bg-pink-500 text-white text-[11px] font-semibold transition">Launch</button>
+            <button class="btn-del w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/80 text-slate-400 hover:text-white text-xs transition" title="Delete">✕</button>
+          </div>
+        `;
+        item.querySelector('.btn-launch').addEventListener('click', () => {
+          closeControlSheet();
+          mountCartridge(cart);
+        });
+        item.querySelector('.btn-del').addEventListener('click', async () => {
+          await dbDelete('roms', cart.id);
+          showToast('Cartridge removed from Vault');
           renderVault();
-        } catch (_) {}
+        });
+        list.appendChild(item);
+      });
+    }
+
+    async function renderSaveStates() {
+      const grid = document.getElementById('stateSlotsGrid');
+      const label = document.getElementById('statesCartLabel');
+      if (!app.activeCart) {
+        label.textContent = 'Insert a cartridge to manage save states';
+        grid.innerHTML = '';
+        return;
       }
+      label.textContent = app.activeCart.meta.overseas;
+      const allStates = await dbGetAll('states').catch(() => []);
+      grid.innerHTML = '';
 
-      function selectRomFile(file) {
-        if (!file) return;
-        playUiBeep("select");
-        if (selectedRomUrl && selectedRomUrl.startsWith("blob:")) {
-          URL.revokeObjectURL(selectedRomUrl);
-        }
-        selectedRomUrl = URL.createObjectURL(file);
-        selectedRomTitle = file.name.replace(/\.[^/.]+$/, "");
-        loadedRomName.textContent = "CARTRIDGE: " + selectedRomTitle.toUpperCase();
-        loadedRomName.style.display = "block";
-        startGameBtn.style.display = "inline-flex";
-        statusLine.textContent = "CARTRIDGE LOCKED. PRESS POWER ON TO PLAY.";
-        statusLine.style.color = "#34d399";
-        saveRomToVault(file);
+      for (let slot = 1; slot <= 4; slot++) {
+        const key = `${app.activeCart.id}_slot_${slot}`;
+        const saved = allStates.find(s => s.key === key);
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-2xl bg-black/45 border border-white/10 flex flex-col gap-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-semibold text-sky-300">SLOT 0${slot}</span>
+            <span class="font-mono text-[9px] text-slate-500">${saved ? new Date(saved.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'EMPTY'}</span>
+          </div>
+          <div class="h-16 rounded-xl bg-black/60 border border-white/5 flex items-center justify-center overflow-hidden">
+            ${saved && saved.thumb ? `<img src="${saved.thumb}" class="w-full h-full object-cover" />` : `<span class="font-mono text-[10px] text-slate-600">${saved ? 'STATE DATA' : 'NO DATA'}</span>`}
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button class="btn-slot-save py-1.5 rounded-xl bg-white/10 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-semibold transition">Save</button>
+            <button class="btn-slot-load py-1.5 rounded-xl bg-white/5 hover:bg-pink-500 text-[10px] font-semibold transition ${saved ? '' : 'opacity-30 pointer-events-none'}">Load</button>
+          </div>
+        `;
+        card.querySelector('.btn-slot-save').addEventListener('click', () => requestSaveState(slot));
+        card.querySelector('.btn-slot-load').addEventListener('click', () => {
+          if (saved) requestLoadState(slot, saved.data);
+        });
+        grid.appendChild(card);
       }
+    }
 
-      romInput.addEventListener("change", (e) => {
-        if (e.target.files && e.target.files[0]) {
-          selectRomFile(e.target.files[0]);
+    async function handleFileImport(file) {
+      if (!file) return;
+      try {
+        const rawBuf = await file.arrayBuffer();
+        const { cleanBuffer, meta } = parseGenesisCartridge(rawBuf, file.name);
+        const cart = {
+          id: `${file.name}_${cleanBuffer.byteLength}`,
+          name: file.name,
+          buffer: cleanBuffer,
+          meta,
+          lastPlayed: Date.now()
+        };
+        await dbPut('roms', cart).catch(() => {});
+        await renderVault();
+        closeControlSheet();
+        mountCartridge(cart);
+      } catch (err) {
+        showToast('Unable to read cartridge file', 'error');
+      }
+    }
+
+    /* =========================================================================
+       5. ISOLATED GENESIS PLUS GX WASM RUNTIME (IFRAME + POSTMESSAGE BRIDGE)
+       ========================================================================= */
+    function ejectCartridge() {
+      clearTimeout(app.loadTimeout);
+      const mount = document.getElementById('coreMount');
+      mount.innerHTML = '';
+      mount.classList.add('hidden');
+      app.iframe = null;
+      app.running = false;
+      app.paused = false;
+      app.activeCart = null;
+      app.cheats = [];
+
+      document.getElementById('coreLoader').classList.add('hidden');
+      document.getElementById('coreLoader').classList.remove('flex');
+      document.getElementById('standbyCard').classList.remove('hidden');
+      document.getElementById('osdPlayState').textContent = 'STANDBY ◼';
+      document.getElementById('hudTitle').textContent = 'GENESIS // ONE';
+      document.getElementById('hudStatusDot').className = 'w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_8px_#FF2E93] shrink-0';
+
+      setActiveControlsEnabled(false);
+      updateKernelInspector(null);
+      renderSaveStates();
+      renderCheats();
+    }
+
+    function setActiveControlsEnabled(enabled) {
+      ['btnHudPause', 'btnHudQuickSave', 'btnHudQuickLoad', 'btnHudFF', 'btnVaultEject', 'btnVaultReset', 'btnCaptureShot'].forEach(id => {
+        document.getElementById(id).disabled = !enabled;
+      });
+    }
+
+    function postToCore(payload) {
+      if (app.iframe && app.iframe.contentWindow) {
+        app.iframe.contentWindow.postMessage(payload, '*');
+      }
+    }
+
+    function mountCartridge(cart) {
+      ejectCartridge();
+      app.activeCart = cart;
+      app.sessionStart = Date.now();
+      app.speedIdx = 0;
+      document.getElementById('btnHudFF').textContent = '1x';
+
+      // Update UI & Inspector
+      document.getElementById('standbyCard').classList.add('hidden');
+      document.getElementById('hudTitle').textContent = cart.meta.overseas;
+      document.getElementById('hudStatusDot').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+      document.getElementById('osdPlayState').textContent = 'LOADING ▸';
+      updateKernelInspector(cart.meta);
+      renderSaveStates();
+
+      // Show Loader
+      const loader = document.getElementById('coreLoader');
+      document.getElementById('loaderTitle').textContent = cart.meta.overseas;
+      document.getElementById('loaderSubtitle').textContent = `Initializing Genesis Plus GX (${cart.meta.sizeLabel})...`;
+      document.getElementById('loaderActions').classList.add('hidden');
+      document.getElementById('loaderActions').classList.remove('flex');
+      loader.classList.remove('hidden');
+      loader.classList.add('flex');
+
+      const mount = document.getElementById('coreMount');
+      mount.classList.remove('hidden');
+
+      const iframe = document.createElement('iframe');
+      iframe.className = 'w-full h-full border-0 block bg-black';
+      iframe.allow = 'autoplay; fullscreen; gamepad';
+      iframe.srcdoc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  html, body, #game { margin: 0; padding: 0; width: 100%; height: 100%; background: #05080D; overflow: hidden; }
+  body.hide-toolbar .ejs_menu_bar,
+  body.hide-toolbar .ejs_virtualGamepad_parent { display: none !important; opacity: 0 !important; pointer-events: none !important; }
+</style>
+</head>
+<body class="${app.nativeToolbar ? '' : 'hide-toolbar'}">
+  <div id="game"></div>
+  <script>
+    let romUrl = null;
+    let activeCheats = [];
+
+    function uint8ToBase64(u8) {
+      let bin = '';
+      for (let i = 0; i < u8.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+    function base64ToUint8(b64) {
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (!msg) return;
+      const emu = window.EJS_emulator;
+      const gm = emu && emu.gameManager;
+
+      if (msg.type === 'BOOT') {
+        if (romUrl) URL.revokeObjectURL(romUrl);
+        romUrl = URL.createObjectURL(new Blob([msg.buffer], { type: 'application/octet-stream' }));
+        window.EJS_player = '#game';
+        window.EJS_core = 'segaMD';
+        window.EJS_gameName = msg.title;
+        window.EJS_gameUrl = romUrl;
+        window.EJS_pathtodata = msg.cdnUrl;
+        window.EJS_startOnLoaded = true;
+        window.EJS_color = '#FF2E93';
+        window.EJS_backgroundColor = '#05080D';
+        window.EJS_VirtualGamepadSettings = [];
+        window.EJS_onGameStart = () => {
+          window.parent.postMessage({ type: 'GAME_STARTED' }, '*');
+        };
+        const s = document.createElement('script');
+        s.src = msg.cdnUrl + 'loader.js';
+        s.onerror = () => window.parent.postMessage({ type: 'CORE_ERROR' }, '*');
+        document.body.appendChild(s);
+      } else if (msg.type === 'INPUT') {
+        if (gm && typeof gm.simulateInput === 'function' && msg.retroPad !== undefined) {
+          gm.simulateInput(0, msg.retroPad, msg.pressed ? 1 : 0);
         }
-      });
-
-      window.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        launcher.classList.add("dragover");
-      });
-
-      window.addEventListener("dragleave", () => {
-        launcher.classList.remove("dragover");
-      });
-
-      window.addEventListener("drop", (e) => {
-        e.preventDefault();
-        launcher.classList.remove("dragover");
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          selectRomFile(e.dataTransfer.files[0]);
+        if (msg.code) {
+          const ev = new KeyboardEvent(msg.pressed ? 'keydown' : 'keyup', { code: msg.code, key: msg.code.replace('Key','').toLowerCase(), bubbles: true });
+          window.dispatchEvent(ev);
         }
-      });
-
-      async function detectHostedRom() {
-        if (location.protocol === "file:") return;
-        const candidates = ["./comix.md", "./Comix Zone (USA).md", "./comix.zip"];
-        for (const path of candidates) {
+      } else if (msg.type === 'PAUSE' && emu) {
+        emu.pause(true);
+      } else if (msg.type === 'RESUME' && emu) {
+        emu.play(true);
+      } else if (msg.type === 'RESET' && gm) {
+        gm.restart();
+      } else if (msg.type === 'SET_VOLUME' && emu) {
+        if (typeof emu.setVolume === 'function') emu.setVolume(msg.volume);
+      } else if (msg.type === 'FAST_FORWARD' && gm) {
+        if (typeof gm.toggleFastForward === 'function') gm.toggleFastForward(msg.speed > 1);
+      } else if (msg.type === 'TOGGLE_TOOLBAR') {
+        document.body.classList.toggle('hide-toolbar', !msg.show);
+      } else if (msg.type === 'SAVE_STATE' && gm) {
+        try {
+          const stateArr = gm.getState();
+          let thumb = null;
+          const c = document.querySelector('canvas');
+          if (c) { try { thumb = c.toDataURL('image/jpeg', 0.55); } catch(_) {} }
+          window.parent.postMessage({ type: 'STATE_SAVED', slot: msg.slot, data: uint8ToBase64(stateArr), thumb }, '*');
+        } catch (err) {
+          window.parent.postMessage({ type: 'STATE_ERROR', message: 'Save state failed' }, '*');
+        }
+      } else if (msg.type === 'LOAD_STATE' && gm) {
+        try {
+          gm.loadState(base64ToUint8(msg.data));
+          window.parent.postMessage({ type: 'STATE_LOADED', slot: msg.slot }, '*');
+        } catch (err) {
+          window.parent.postMessage({ type: 'STATE_ERROR', message: 'Load state failed' }, '*');
+        }
+      } else if (msg.type === 'SCREENSHOT') {
+        const c = document.querySelector('canvas');
+        if (c) {
           try {
-            const res = await fetch(encodeURI(path), { method: "HEAD", cache: "no-cache" });
-            if (res.ok) {
-              hostedRomUrl = encodeURI(path);
-              hostedRomBtn.style.display = "inline-flex";
-              break;
-            }
+            window.parent.postMessage({ type: 'SCREENSHOT_DATA', dataUrl: c.toDataURL('image/png') }, '*');
           } catch (_) {}
         }
+      } else if (msg.type === 'ADD_CHEAT' && gm && typeof gm.setCheat === 'function') {
+        const idx = activeCheats.length;
+        activeCheats.push(msg.code);
+        gm.setCheat(idx, 1, msg.code);
       }
+    });
 
-      /* ==================== SAVE STATE SLOTS ==================== */
-      function getSlotKey(slot) {
-        return (selectedRomTitle || "genesis").toLowerCase().trim() + "::slot_" + slot;
-      }
+    window.parent.postMessage({ type: 'IFRAME_READY' }, '*');
+  <\/script>
+</body>
+</html>`;
 
-      async function refreshSlotBadges() {
-        for (let s = 1; s <= 3; s++) {
-          const el = document.getElementById("slot-st-" + s);
-          const key = getSlotKey(s);
-          const rec = memorySlots[key] || await dbGet("states", key);
-          if (rec) {
-            el.textContent = "SAVED";
-            el.style.color = "#34d399";
-          } else {
-            el.textContent = "EMPTY";
-            el.style.color = "#7fa2c9";
-          }
+      mount.appendChild(iframe);
+      app.iframe = iframe;
+
+      app.loadTimeout = setTimeout(() => {
+        if (!app.running) {
+          document.getElementById('loaderTitle').textContent = 'WebAssembly Core Timeout';
+          document.getElementById('loaderSubtitle').textContent = 'The selected CDN mirror is unreachable or you are offline. Try switching mirrors.';
+          document.getElementById('loaderActions').classList.remove('hidden');
+          document.getElementById('loaderActions').classList.add('flex');
         }
-      }
+      }, 14000);
+    }
 
-      document.querySelectorAll(".slot-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          playUiBeep("click");
-          activeSlot = Number(tab.dataset.slot);
-          document.querySelectorAll(".slot-tab").forEach((t) => {
-            t.classList.toggle("active", Number(t.dataset.slot) === activeSlot);
-          });
+    window.addEventListener('message', async (e) => {
+      const msg = e.data;
+      if (!msg) return;
+
+      if (msg.type === 'IFRAME_READY' && app.activeCart) {
+        postToCore({
+          type: 'BOOT',
+          buffer: app.activeCart.buffer,
+          title: app.activeCart.meta.overseas,
+          cdnUrl: CDN_MIRRORS[app.cdnIdx]
         });
-      });
+      } else if (msg.type === 'GAME_STARTED') {
+        clearTimeout(app.loadTimeout);
+        app.running = true;
+        app.paused = false;
+        document.getElementById('coreLoader').classList.add('hidden');
+        document.getElementById('coreLoader').classList.remove('flex');
+        document.getElementById('osdPlayState').textContent = 'PLAY ▶';
+        document.getElementById('hudStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399] shrink-0';
+        setActiveControlsEnabled(true);
+        postToCore({ type: 'SET_VOLUME', volume: app.volume });
+        showToast(`${app.activeCart.meta.overseas} running`, 'success');
+      } else if (msg.type === 'CORE_ERROR') {
+        clearTimeout(app.loadTimeout);
+        document.getElementById('loaderTitle').textContent = 'Core Load Error';
+        document.getElementById('loaderSubtitle').textContent = 'Could not fetch Genesis Plus GX WASM core. Switch CDN mirror to retry.';
+        document.getElementById('loaderActions').classList.remove('hidden');
+        document.getElementById('loaderActions').classList.add('flex');
+      } else if (msg.type === 'STATE_SAVED' && app.activeCart) {
+        const key = `${app.activeCart.id}_slot_${msg.slot}`;
+        await dbPut('states', { key, data: msg.data, thumb: msg.thumb, savedAt: Date.now() }).catch(() => {});
+        showToast(`Saved to Slot 0${msg.slot}`, 'success');
+        renderSaveStates();
+      } else if (msg.type === 'STATE_LOADED') {
+        showToast(`Loaded Slot 0${msg.slot}`, 'success');
+      } else if (msg.type === 'SCREENSHOT_DATA') {
+        const a = document.createElement('a');
+        a.href = msg.dataUrl;
+        a.download = `${(app.activeCart?.meta.overseas || 'genesis').replace(/\s+/g, '_')}.png`;
+        a.click();
+        showToast('Screenshot saved', 'success');
+      }
+    });
 
-      async function saveCurrentSlot() {
-        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-        if (!gm || typeof gm.getState !== "function") {
-          showToast("ENGINE NOT READY");
-          return;
+    function requestSaveState(slot) {
+      if (!app.running) return;
+      postToCore({ type: 'SAVE_STATE', slot });
+    }
+    function requestLoadState(slot, data) {
+      if (!app.running || !data) return;
+      postToCore({ type: 'LOAD_STATE', slot, data });
+    }
+
+    /* =========================================================================
+       6. MULTI-TOUCH POINTER ENGINE & PHYSICAL GAMEPAD / KEYBOARD BRIDGE
+       ========================================================================= */
+    const activeInputState = {};
+
+    function sendButton(action, pressed) {
+      if (activeInputState[action] === pressed) return;
+      activeInputState[action] = pressed;
+      postToCore({
+        type: 'INPUT',
+        retroPad: RETROPAD[action],
+        code: app.keys[action],
+        pressed
+      });
+    }
+
+    // 8-Way Sliding Frosted-Glass D-Pad
+    const dpadDisc = document.getElementById('dpadDisc');
+    const dpadThumb = document.getElementById('dpadThumb');
+    let dpadPointerId = null;
+
+    function updateDpad(clientX, clientY) {
+      const rect = dpadDisc.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      const dz = rect.width * app.deadzone;
+
+      dpadThumb.style.left = `${Math.max(14, Math.min(rect.width - 14, clientX - rect.left))}px`;
+      dpadThumb.style.top  = `${Math.max(14, Math.min(rect.height - 14, clientY - rect.top))}px`;
+      dpadThumb.style.opacity = '1';
+
+      sendButton('up',    dist > dz && dy < -dz * 0.55);
+      sendButton('down',  dist > dz && dy >  dz * 0.55);
+      sendButton('left',  dist > dz && dx < -dz * 0.55);
+      sendButton('right', dist > dz && dx >  dz * 0.55);
+    }
+
+    function releaseDpad() {
+      dpadPointerId = null;
+      dpadThumb.style.opacity = '0';
+      ['up', 'down', 'left', 'right'].forEach(d => sendButton(d, false));
+    }
+
+    dpadDisc.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      dpadPointerId = e.pointerId;
+      dpadDisc.setPointerCapture(e.pointerId);
+      triggerHaptic('light');
+      updateDpad(e.clientX, e.clientY);
+    });
+    dpadDisc.addEventListener('pointermove', (e) => {
+      if (e.pointerId === dpadPointerId) updateDpad(e.clientX, e.clientY);
+    });
+    dpadDisc.addEventListener('pointerup', (e) => { if (e.pointerId === dpadPointerId) releaseDpad(); });
+    dpadDisc.addEventListener('pointercancel', releaseDpad);
+
+    // Independent Multi-Touch Action Buttons
+    document.querySelectorAll('[data-pad]').forEach(btn => {
+      const action = btn.getAttribute('data-pad');
+      const activePointers = new Set();
+
+      const onDown = (e) => {
+        e.preventDefault();
+        activePointers.add(e.pointerId);
+        btn.classList.add('active');
+        triggerHaptic('light');
+        sendButton(action, true);
+      };
+      const onUp = (e) => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) {
+          btn.classList.remove('active');
+          sendButton(action, false);
         }
-        try {
-          const raw = gm.getState();
-          const bytes = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
-          const key = getSlotKey(activeSlot);
-          const record = { id: key, data: bytes, updatedAt: Date.now() };
-          memorySlots[key] = record;
-          await dbPut("states", record);
-          await refreshSlotBadges();
-          if (menuOpen) closeMenu();
-          showToast("SAVED TO SLOT " + activeSlot);
-        } catch (_) {
-          showToast("SAVE FAILED");
+      };
+      btn.addEventListener('pointerdown', onDown);
+      btn.addEventListener('pointerup', onUp);
+      btn.addEventListener('pointerleave', onUp);
+      btn.addEventListener('pointercancel', onUp);
+    });
+
+    // Desktop Keyboard Forwarder & Rebinding
+    window.addEventListener('keydown', (e) => {
+      if (app.rebinding) {
+        e.preventDefault();
+        app.keys[app.rebinding] = e.code;
+        localStorage.setItem('g1_keys', JSON.stringify(app.keys));
+        app.rebinding = null;
+        renderKeyMap();
+        return;
+      }
+      if (!app.running) return;
+      for (const [act, code] of Object.entries(app.keys)) {
+        if (e.code === code) {
+          sendButton(act, true);
         }
       }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (!app.running) return;
+      for (const [act, code] of Object.entries(app.keys)) {
+        if (e.code === code) sendButton(act, false);
+      }
+    });
 
-      async function loadCurrentSlot() {
-        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-        if (!gm || typeof gm.loadState !== "function") {
-          showToast("ENGINE NOT READY");
-          return;
+    // Physical Gamepad API Polling
+    let lastGamepadId = null;
+    function pollPhysicalGamepad() {
+      if (!navigator.getGamepads) return;
+      const pads = navigator.getGamepads();
+      const pad = pads && Array.from(pads).find(Boolean);
+      const badge = document.getElementById('gpBadge');
+      const nameEl = document.getElementById('gpName');
+
+      if (!pad) {
+        if (lastGamepadId) {
+          lastGamepadId = null;
+          badge.textContent = 'STANDBY';
+          badge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-white/10 text-slate-400';
+          nameEl.textContent = 'Connect Xbox, PlayStation, or 8BitDo M30 via Bluetooth/USB.';
         }
-        const key = getSlotKey(activeSlot);
-        const rec = memorySlots[key] || await dbGet("states", key);
-        if (!rec || !rec.data) {
-          showToast("SLOT " + activeSlot + " IS EMPTY");
-          return;
-        }
-        try {
-          const bytes = rec.data instanceof Uint8Array ? rec.data : new Uint8Array(rec.data);
-          gm.loadState(bytes);
-          if (menuOpen) closeMenu();
-          showToast("LOADED SLOT " + activeSlot);
-        } catch (_) {
-          showToast("LOAD FAILED");
-        }
+        return;
       }
 
-      /* ==================== BOOT GENESIS PLUS GX CORE ==================== */
-      function activateOverlay() {
-        if (overlayActive) return;
-        overlayActive = true;
-        gameHud.style.display = "block";
-        syncOptionsUI();
-        refreshSlotBadges();
-
-        if (!isTouchDevice) {
-          pcHint.classList.add("visible");
-          setTimeout(() => pcHint.classList.remove("visible"), 5200);
-        }
+      if (lastGamepadId !== pad.id) {
+        lastGamepadId = pad.id;
+        badge.textContent = 'CONNECTED';
+        badge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        nameEl.textContent = pad.id;
+        showToast('Controller connected', 'success');
       }
 
-      function bootCore(romUrl, title) {
-        if (hasBooted || !romUrl) return;
-        hasBooted = true;
-        selectedRomTitle = title || "Sega Genesis";
-        playUiBeep("boot");
-        enterFullscreen();
-        stopCodeRain();
-
-        launcher.style.display = "none";
-        stage.style.display = "block";
-
-        window.EJS_player = "#game";
-        window.EJS_core = "segaMD";
-        window.EJS_gameName = selectedRomTitle;
-        window.EJS_gameUrl = romUrl;
-        window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-        window.EJS_startOnLoaded = true;
-        window.EJS_threads = false;
-        window.EJS_color = "#0095ff";
-        window.EJS_backgroundColor = "#000000";
-        window.EJS_AdUrl = "";
-        window.EJS_onGameStart = () => {
-          activateOverlay();
-        };
-
-        const script = document.createElement("script");
-        script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-        script.onload = () => {
-          const watchStart = setInterval(() => {
-            if (overlayActive) {
-              clearInterval(watchStart);
-              return;
-            }
-            const emu = window.EJS_emulator;
-            if (emu && (emu.started || (emu.gameManager && emu.gameManager.functions))) {
-              activateOverlay();
-              clearInterval(watchStart);
-            }
-          }, 250);
-        };
-        script.onerror = () => {
-          hasBooted = false;
-          stage.style.display = "none";
-          launcher.style.display = "flex";
-          rainCanvas.style.display = "block";
-          rainRunning = true;
-          rainRafId = requestAnimationFrame(renderCodeRain);
-          statusLine.textContent = "CORE DOWNLOAD FAILED. CHECK CONNECTION / VPN.";
-          statusLine.style.color = "#ff5566";
-        };
-        document.body.appendChild(script);
+      if (app.running) {
+        const axX = pad.axes[0] || 0;
+        const axY = pad.axes[1] || 0;
+        sendButton('left',  axX < -0.35 || !!pad.buttons[14]?.pressed);
+        sendButton('right', axX >  0.35 || !!pad.buttons[15]?.pressed);
+        sendButton('up',    axY < -0.35 || !!pad.buttons[12]?.pressed);
+        sendButton('down',  axY >  0.35 || !!pad.buttons[13]?.pressed);
+        sendButton('a',     !!pad.buttons[0]?.pressed);
+        sendButton('b',     !!pad.buttons[1]?.pressed);
+        sendButton('c',     !!pad.buttons[2]?.pressed);
+        sendButton('x',     !!pad.buttons[3]?.pressed);
+        sendButton('y',     !!pad.buttons[4]?.pressed);
+        sendButton('z',     !!pad.buttons[5]?.pressed);
+        sendButton('start', !!pad.buttons[9]?.pressed);
+        sendButton('mode',  !!pad.buttons[8]?.pressed);
       }
+    }
 
-      startGameBtn.addEventListener("click", () => {
-        bootCore(selectedRomUrl, selectedRomTitle);
+    /* =========================================================================
+       7. CONTROL CENTER SHEETS, SETTINGS & EVENT BINDINGS
+       ========================================================================= */
+    const controlSheet = document.getElementById('controlSheet');
+    function openControlSheet(tabName = 'vault') {
+      controlSheet.classList.add('open');
+      selectSheetTab(tabName);
+      if (tg && tg.BackButton) tg.BackButton.show();
+    }
+    function closeControlSheet() {
+      controlSheet.classList.remove('open');
+      if (tg && tg.BackButton) tg.BackButton.hide();
+    }
+
+    function selectSheetTab(tabName) {
+      document.querySelectorAll('.sheet-tab-btn').forEach(b => {
+        const active = b.getAttribute('data-sheet-tab') === tabName;
+        b.className = `sheet-tab-btn py-1.5 rounded-xl text-[11px] font-semibold transition ${active ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'}`;
       });
-
-      hostedRomBtn.addEventListener("click", () => {
-        bootCore(hostedRomUrl, "Comix Zone");
+      document.querySelectorAll('.sheet-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `sheet-${tabName}`);
       });
+    }
 
-      /* ==================== SYSTEM MENU ACTIONS ==================== */
-      function setPaused(paused) {
-        const emu = window.EJS_emulator;
-        if (!emu) return;
-        try {
-          if (typeof emu.pause === "function") emu.pause(paused);
-          else if (emu.gameManager && typeof emu.gameManager.toggleMainLoop === "function") {
-            emu.gameManager.toggleMainLoop(paused ? 0 : 1);
-          }
-        } catch (_) {}
+    document.querySelectorAll('.sheet-tab-btn').forEach(b => {
+      b.addEventListener('click', () => selectSheetTab(b.getAttribute('data-sheet-tab')));
+    });
+
+    document.getElementById('btnControlCenter').addEventListener('click', () => openControlSheet('vault'));
+    document.getElementById('btnOpenVaultQuick').addEventListener('click', () => openControlSheet('vault'));
+    document.getElementById('btnHudInspector').addEventListener('click', () => openControlSheet('kernel'));
+    document.getElementById('btnCloseSheet').addEventListener('click', closeControlSheet);
+    controlSheet.addEventListener('click', (e) => { if (e.target === controlSheet) closeControlSheet(); });
+
+    // File Picker Triggers
+    const romInput = document.getElementById('romInput');
+    document.getElementById('btnSelectRom').addEventListener('click', () => romInput.click());
+    document.getElementById('btnVaultImport').addEventListener('click', () => romInput.click());
+    romInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleFileImport(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // HUD & Vault Quick Controls
+    document.getElementById('btnHudPause').addEventListener('click', () => {
+      if (!app.running) return;
+      app.paused = !app.paused;
+      postToCore({ type: app.paused ? 'PAUSE' : 'RESUME' });
+      document.getElementById('iconPause').classList.toggle('hidden', app.paused);
+      document.getElementById('iconPlay').classList.toggle('hidden', !app.paused);
+      document.getElementById('osdPlayState').textContent = app.paused ? 'PAUSED ❚❚' : 'PLAY ▶';
+    });
+
+    document.getElementById('btnHudQuickSave').addEventListener('click', () => requestSaveState(1));
+    document.getElementById('btnHudQuickLoad').addEventListener('click', async () => {
+      if (!app.activeCart) return;
+      const all = await dbGetAll('states').catch(() => []);
+      const s = all.find(x => x.key === `${app.activeCart.id}_slot_1`);
+      if (s) requestLoadState(1, s.data);
+      else showToast('Slot 01 is empty', 'error');
+    });
+
+    document.getElementById('btnHudFF').addEventListener('click', (e) => {
+      if (!app.running) return;
+      const speeds = [1, 2, 3];
+      app.speedIdx = (app.speedIdx + 1) % speeds.length;
+      const spd = speeds[app.speedIdx];
+      e.target.textContent = `${spd}x`;
+      e.target.classList.toggle('text-pink-400', spd > 1);
+      postToCore({ type: 'FAST_FORWARD', speed: spd });
+    });
+
+    document.getElementById('btnHudFullscreen').addEventListener('click', () => {
+      if (tg && typeof tg.requestFullscreen === 'function') {
+        try { tg.requestFullscreen(); return; } catch (_) {}
       }
-
-      function openMenu() {
-        releaseAllInputs();
-        setPaused(true);
-        menuOpen = true;
-        refreshSlotBadges();
-        quickMenu.style.display = "flex";
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
       }
+    });
 
-      function closeMenu() {
-        quickMenu.style.display = "none";
-        menuOpen = false;
-        setPaused(false);
+    document.getElementById('btnVaultEject').addEventListener('click', () => {
+      ejectCartridge();
+      showToast('Cartridge ejected');
+    });
+    document.getElementById('btnVaultReset').addEventListener('click', () => {
+      if (app.running) {
+        postToCore({ type: 'RESET' });
+        showToast('Console reset');
       }
-
-      function toggleMute() {
-        isMuted = !isMuted;
-        qmMuteLbl.textContent = isMuted ? "MUTED" : "ON";
-        const emu = window.EJS_emulator;
-        if (emu && typeof emu.setVolume === "function") {
-          emu.setVolume(isMuted ? 0 : 1);
-        }
-        showToast(isMuted ? "AUDIO MUTED" : "AUDIO ON");
-      }
-
-      menuToggle.addEventListener("click", openMenu);
-      document.getElementById("qm-resume").addEventListener("click", closeMenu);
-      document.getElementById("qm-save").addEventListener("click", saveCurrentSlot);
-      document.getElementById("qm-load").addEventListener("click", loadCurrentSlot);
-
-      document.getElementById("qm-pad").addEventListener("click", () => {
-        playUiBeep("click");
-        isSixButton = !isSixButton;
-        syncOptionsUI();
-        showToast(isSixButton ? "6-BUTTON PAD" : "3-BUTTON PAD");
-      });
-
-      document.getElementById("qm-touch").addEventListener("click", () => {
-        playUiBeep("click");
-        showTouchPad = !showTouchPad;
-        syncOptionsUI();
-        showToast(showTouchPad ? "TOUCH PAD ON" : "TOUCH PAD OFF");
-      });
-
-      document.getElementById("qm-opacity").addEventListener("click", () => {
-        playUiBeep("click");
-        opacityIdx = (opacityIdx + 1) % OPACITY_STEPS.length;
-        syncOptionsUI();
-      });
-
-      document.getElementById("qm-crt").addEventListener("click", () => {
-        playUiBeep("click");
-        crtModeIdx = (crtModeIdx + 1) % CRT_MODES.length;
-        syncOptionsUI();
-        showToast("FILTER: " + CRT_MODES[crtModeIdx].label);
-      });
-
-      document.getElementById("qm-mute").addEventListener("click", toggleMute);
-
-      document.getElementById("qm-fs").addEventListener("click", () => {
-        enterFullscreen();
-        closeMenu();
-      });
-
-      document.getElementById("qm-reset").addEventListener("click", () => {
-        const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-        if (gm && typeof gm.restart === "function") gm.restart();
-        closeMenu();
-        showToast("CONSOLE RESET");
-      });
-
-      document.getElementById("qm-eject").addEventListener("click", () => {
-        location.reload();
-      });
-
-      syncOptionsUI();
-      detectHostedRom();
+    });
+    document.getElementById('btnEjectOnErr').addEventListener('click', ejectCartridge);
+    document.getElementById('btnRetryCdn').addEventListener('click', () => {
+      app.cdnIdx = (app.cdnIdx + 1) % CDN_MIRRORS.length;
+      if (app.activeCart) mountCartridge(app.activeCart);
+    });
+    document.getElementById('btnClearVault').addEventListener('click', async () => {
+      await dbClear('roms').catch(() => {});
+      showToast('Vault cleared');
       renderVault();
-    })();
+    });
+    document.getElementById('vaultSearch').addEventListener('input', renderVault);
+    document.getElementById('btnCaptureShot').addEventListener('click', () => postToCore({ type: 'SCREENSHOT' }));
+
+    // Display & Shader Options
+    document.querySelectorAll('.shader-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cls = btn.getAttribute('data-shader');
+        document.getElementById('shaderLayer').className = `shader-layer ${cls}`;
+        document.querySelectorAll('.shader-opt').forEach(b => {
+          b.className = 'shader-opt px-3 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-left hover:bg-white/10 transition' + (b.getAttribute('data-shader') === 'shader-nomad' ? ' col-span-2' : '');
+        });
+        btn.classList.remove('bg-white/5', 'border-white/10');
+        btn.classList.add('bg-sky-500/20', 'border-sky-400/60', 'text-sky-200');
+      });
+    });
+
+    document.querySelectorAll('.aspect-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cls = btn.getAttribute('data-aspect');
+        const frame = document.getElementById('viewportFrame');
+        frame.classList.remove('aspect-4-3', 'aspect-1-1', 'aspect-fill');
+        frame.classList.add(cls);
+        document.querySelectorAll('.aspect-opt').forEach(b => {
+          b.className = 'aspect-opt py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-300';
+        });
+        btn.className = 'aspect-opt py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-xs font-medium text-sky-200';
+      });
+    });
+
+    document.getElementById('rngScanline').addEventListener('input', (e) => {
+      document.getElementById('valScanline').textContent = `${e.target.value}%`;
+      document.documentElement.style.setProperty('--scanline-alpha', (e.target.value / 100).toFixed(2));
+    });
+    document.getElementById('chkVignette').addEventListener('change', (e) => {
+      document.getElementById('vignetteLayer').style.opacity = e.target.checked ? '1' : '0';
+    });
+    document.getElementById('chkAmbientGlow').addEventListener('change', (e) => {
+      document.getElementById('viewportFrame').classList.toggle('ambient-glow', e.target.checked);
+    });
+    document.getElementById('chkNativeToolbar').addEventListener('change', (e) => {
+      app.nativeToolbar = e.target.checked;
+      postToCore({ type: 'TOGGLE_TOOLBAR', show: app.nativeToolbar });
+    });
+    document.getElementById('rngVolume').addEventListener('input', (e) => {
+      app.volume = e.target.value / 100;
+      document.getElementById('valVolume').textContent = `${e.target.value}%`;
+      postToCore({ type: 'SET_VOLUME', volume: app.volume });
+    });
+
+    // Controller Studio
+    function updateTouchVisibility() {
+      const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      const show = isTouchDevice || app.forceTouch;
+      document.getElementById('touchOverlay').classList.toggle('hidden', !show);
+    }
+
+    document.getElementById('btnMode3').addEventListener('click', () => {
+      app.sixButton = false;
+      document.getElementById('touchXyzRow').classList.add('hidden');
+      document.getElementById('touchXyzRow').classList.remove('flex');
+      document.getElementById('btnTouchMode').classList.add('hidden');
+      document.getElementById('btnMode3').className = 'py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-xs font-semibold text-sky-200';
+      document.getElementById('btnMode6').className = 'py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-300';
+    });
+    document.getElementById('btnMode6').addEventListener('click', () => {
+      app.sixButton = true;
+      document.getElementById('touchXyzRow').classList.remove('hidden');
+      document.getElementById('touchXyzRow').classList.add('flex');
+      document.getElementById('btnTouchMode').classList.remove('hidden');
+      document.getElementById('btnMode6').className = 'py-2 rounded-xl bg-sky-500/20 border border-sky-400/60 text-xs font-semibold text-sky-200';
+      document.getElementById('btnMode3').className = 'py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-300';
+    });
+
+    document.getElementById('rngTouchOpacity').addEventListener('input', (e) => {
+      document.getElementById('valTouchOpacity').textContent = `${e.target.value}%`;
+      document.documentElement.style.setProperty('--touch-opacity', (e.target.value / 100).toFixed(2));
+    });
+    document.getElementById('rngTouchScale').addEventListener('input', (e) => {
+      document.getElementById('valTouchScale').textContent = `${e.target.value}%`;
+      document.documentElement.style.setProperty('--touch-scale', (e.target.value / 100).toFixed(2));
+    });
+    document.getElementById('rngDeadzone').addEventListener('input', (e) => {
+      document.getElementById('valDeadzone').textContent = `${e.target.value}%`;
+      app.deadzone = e.target.value / 100;
+    });
+    document.getElementById('chkForceTouch').addEventListener('change', (e) => {
+      app.forceTouch = e.target.checked;
+      updateTouchVisibility();
+    });
+    document.getElementById('chkHaptics').addEventListener('change', (e) => {
+      app.haptics = e.target.checked;
+    });
+
+    function renderKeyMap() {
+      const grid = document.getElementById('keyMapGrid');
+      grid.innerHTML = '';
+      Object.entries(app.keys).forEach(([act, code]) => {
+        const b = document.createElement('button');
+        const active = app.rebinding === act;
+        b.className = `flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition ${active ? 'bg-sky-500/25 border-sky-400 text-sky-200' : 'bg-black/40 border-white/10 text-slate-300 hover:border-white/25'}`;
+        b.innerHTML = `<span class="uppercase text-slate-400">${act}</span><span class="text-sky-300 font-semibold">${active ? 'Press...' : code}</span>`;
+        b.addEventListener('click', () => { app.rebinding = act; renderKeyMap(); });
+        grid.appendChild(b);
+      });
+    }
+    document.getElementById('btnResetKeys').addEventListener('click', () => {
+      app.keys = {
+        up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight',
+        a: 'KeyZ', b: 'KeyX', c: 'KeyC', x: 'KeyA', y: 'KeyS', z: 'KeyD',
+        start: 'Enter', mode: 'ShiftRight'
+      };
+      localStorage.setItem('g1_keys', JSON.stringify(app.keys));
+      renderKeyMap();
+    });
+
+    // Cheat Code Engine
+    function renderCheats() {
+      const list = document.getElementById('cheatList');
+      list.innerHTML = app.cheats.map(c => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/25 font-mono text-[11px] text-sky-200">
+          <span>${c}</span>
+          <span class="text-emerald-400 text-[9px]">ACTIVE</span>
+        </div>
+      `).join('');
+    }
+    document.getElementById('btnAddCheat').addEventListener('click', () => {
+      const inp = document.getElementById('cheatInput');
+      const code = inp.value.trim().toUpperCase();
+      if (!code) return;
+      if (!app.running) {
+        showToast('Load a cartridge before applying cheats', 'error');
+        return;
+      }
+      app.cheats.push(code);
+      postToCore({ type: 'ADD_CHEAT', code });
+      inp.value = '';
+      renderCheats();
+      showToast('Cheat code applied', 'success');
+    });
+
+    // Drag & Drop Cartridge Import
+    const dragOverlay = document.getElementById('dragOverlay');
+    let dragDepth = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragDepth++;
+      dragOverlay.classList.remove('hidden');
+      dragOverlay.classList.add('flex');
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('dragleave', () => {
+      dragDepth--;
+      if (dragDepth <= 0) {
+        dragDepth = 0;
+        dragOverlay.classList.add('hidden');
+        dragOverlay.classList.remove('flex');
+      }
+    });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      dragOverlay.classList.add('hidden');
+      dragOverlay.classList.remove('flex');
+      if (e.dataTransfer.files[0]) handleFileImport(e.dataTransfer.files[0]);
+    });
+
+    // Main Animation & Telemetry Loop
+    function tick(now) {
+      drawStandbyFrame(now);
+      pollPhysicalGamepad();
+
+      // Live Session Timecode (HH:MM:SS)
+      const elapsed = Math.floor((Date.now() - app.sessionStart) / 1000);
+      const hh = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+      const ss = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('osdTimecode').textContent = `${hh}:${mm}:${ss}`;
+
+      requestAnimationFrame(tick);
+    }
+
+    // Boot Application
+    window.onload = function () {
+      initTelegram();
+      updateTouchVisibility();
+      renderVault();
+      renderKeyMap();
+      requestAnimationFrame(tick);
+    };
   </script>
 </body>
 </html>
+```
