@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MD.emu Web — Genesis Plus GX</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: #000;
+      color: #f2f2f2;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    #launcher {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, #1a1a24 0%, #050507 80%);
+      text-align: center;
+      z-index: 10;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(18, 18, 24, 0.92);
+      border: 1px solid #2e2e3d;
+      border-radius: 14px;
+      padding: 26px 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .badge {
+      display: inline-block;
+      background: #1d2840;
+      color: #6ea8fe;
+      border: 1px solid #2f4675;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      direction: ltr;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: 1px;
+      direction: ltr;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 13px;
+      color: #a6a6b8;
+      line-height: 1.7;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      margin-bottom: 10px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #d91e2a, #9c0f18);
+      color: #fff;
+      border: 1px solid #ff525c;
+      box-shadow: 0 4px 18px rgba(217, 30, 42, 0.35);
+    }
+
+    .btn-auto {
+      background: linear-gradient(180deg, #1b8a4b, #115e32);
+      color: #fff;
+      border: 1px solid #3dd17c;
+      display: none;
+    }
+
+    #drop-hint {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed #3a3a4d;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #88889c;
+    }
+
+    #launcher.dragover #drop-hint {
+      border-color: #ff525c;
+      color: #fff;
+      background: rgba(217, 30, 42, 0.12);
+    }
+
+    #status {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #facc15;
+      min-height: 18px;
+      line-height: 1.6;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      background: #000;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="launcher">
+    <div class="card">
+      <div class="badge">SEGA MEGA DRIVE / GENESIS PLUS GX</div>
+      <h1>MD.emu Web</h1>
+      <p class="subtitle">
+        شبیه‌ساز تحت وب سگا جنسیس با پشتیبانی از دسته لمسی، ذخیره سریع (Save State) و اجرای ۶۰ فریم.
+      </p>
+
+      <button id="auto-btn" class="btn btn-auto">▶ اجرای مستقیم Comix Zone</button>
+
+      <label for="rom-input" class="btn btn-primary">📂 انتخاب فایل رام (.md / .bin / .gen / .zip)</label>
+      <input type="file" id="rom-input" accept=".md,.bin,.gen,.smd,.zip" hidden />
+
+      <div id="drop-hint">در کامپیوتر می‌توانید فایل رام را مستقیم داخل همین صفحه بکشید</div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <div id="game"></div>
+  </div>
+
+  <script>
+    const launcher = document.getElementById("launcher");
+    const stage = document.getElementById("stage");
+    const statusEl = document.getElementById("status");
+    const romInput = document.getElementById("rom-input");
+    const autoBtn = document.getElementById("auto-btn");
+
+    const AUTO_ROM_CANDIDATES = [
+      "./comix.md",
+      "./comix.zip",
+      "./Comix Zone (USA).md",
+      "./Comix Zone (USA).zip"
+    ];
+
+    let detectedRomUrl = null;
+    let isBooting = false;
+
+    async function checkHostedRom() {
+      if (location.protocol === "file:") return;
+      for (const path of AUTO_ROM_CANDIDATES) {
+        try {
+          const res = await fetch(encodeURI(path), { method: "HEAD", cache: "no-cache" });
+          if (res.ok) {
+            detectedRomUrl = encodeURI(path);
+            autoBtn.style.display = "flex";
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+
+    function bootEmulator(romUrl, title) {
+      if (isBooting) return;
+      isBooting = true;
+      statusEl.textContent = "در حال بارگذاری هسته Genesis Plus GX...";
+
+      window.EJS_player = "#game";
+      window.EJS_core = "segaMD";
+      window.EJS_gameName = title || "Sega Genesis Game";
+      window.EJS_gameUrl = romUrl;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_startOnLoaded = true;
+      window.EJS_threads = false;
+      window.EJS_color = "#d91e2a";
+      window.EJS_backgroundColor = "#000000";
+      window.EJS_AdUrl = "";
+      window.EJS_Buttons = {
+        playPause: true,
+        restart: true,
+        mute: true,
+        settings: true,
+        fullscreen: true,
+        saveState: true,
+        loadState: true,
+        screenRecord: false,
+        gamepad: true,
+        cheat: false,
+        volume: true,
+        saveSavFiles: true,
+        loadSavFiles: true,
+        quickSave: true,
+        quickLoad: true,
+        screenshot: false,
+        cacheManager: false
+      };
+
+      const script = document.createElement("script");
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.onload = () => {
+        launcher.style.display = "none";
+        stage.style.display = "block";
+      };
+      script.onerror = () => {
+        isBooting = false;
+        statusEl.textContent = "خطا در دریافت هسته شبیه‌ساز (cdn.emulatorjs.org). فیلترشکن را تغییر دهید و دوباره تلاش کنید.";
+      };
+      document.body.appendChild(script);
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      const romUrl = URL.createObjectURL(file);
+      const cleanName = file.name.replace(/\.[^/.]+$/, "");
+      bootEmulator(romUrl, cleanName);
+    }
+
+    romInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    autoBtn.addEventListener("click", () => {
+      if (detectedRomUrl) bootEmulator(detectedRomUrl, "Comix Zone");
+    });
+
+    window.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      launcher.classList.add("dragover");
+    });
+
+    window.addEventListener("dragleave", () => {
+      launcher.classList.remove("dragover");
+    });
+
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      launcher.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    checkHostedRom();
+  </script>
+</body>
+</html>
